@@ -1,4 +1,4 @@
-import { BadRequestException, ForbiddenException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, NotFoundException } from '@nestjs/common';
 import { OrdersService } from './orders.service';
 import { ProductStatus, UserRole } from '@prisma/client';
 
@@ -34,5 +34,15 @@ describe('OrdersService', () => {
     expect(tx.product.updateMany).toHaveBeenCalledWith(expect.objectContaining({ where: expect.objectContaining({ quantity: { gte: 2 } }), data: { quantity: { decrement: 2 } } }));
     expect(tx.order.create).toHaveBeenCalled();
     expect(result.remainingStock).toBe(3);
+  });
+
+  it('rejects if the product disappears after the stock decrement', async () => {
+    tx.product.findUnique.mockResolvedValueOnce({ id: 'p1', farmerId: 'f1', status: ProductStatus.ACTIVE, quantity: 5, price: 40 })
+      .mockResolvedValueOnce(null);
+    tx.product.updateMany.mockResolvedValue({ count: 1 });
+
+    await expect(service.create({ id: 'b1', role: UserRole.BUYER }, { productId: 'p1', quantity: 2 }))
+      .rejects.toBeInstanceOf(NotFoundException);
+    expect(tx.order.create).not.toHaveBeenCalled();
   });
 });

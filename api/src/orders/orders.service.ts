@@ -26,6 +26,7 @@ export class OrdersService {
       if (decrement.count !== 1) throw new BadRequestException('Insufficient stock');
 
       const updatedProduct = await tx.product.findUnique({ where: { id: product.id } });
+      if (!updatedProduct) throw new NotFoundException('Product is unavailable');
       if (Number(updatedProduct.quantity) === 0) {
         await tx.product.update({ where: { id: product.id }, data: { status: ProductStatus.SOLD_OUT } });
       }
