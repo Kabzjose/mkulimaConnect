@@ -23,6 +23,7 @@ import {
 import api from '../services/api';
 import type { MarketPrice } from '../types';
 import { formatKes, formatShortDate } from '../utils/produce';
+import { getFriendlyErrorMessage } from '../utils/errors';
 
 /** Market intelligence board with crop/county filters, Recharts price comparison, and responsive tables. */
 export default function MarketPricesPage() {
@@ -40,9 +41,13 @@ export default function MarketPricesPage() {
     try {
       const { data } = await api.get<MarketPrice[]>('/market-prices');
       setPrices(Array.isArray(data) ? data : []);
-    } catch {
+    } catch (err) {
       setPrices([]);
-      setError('Unable to load market prices right now. Verify the API server is running and try again.');
+      setError(
+        getFriendlyErrorMessage(err, {
+          fallback: 'We couldn’t load market prices right now. Please try again shortly.',
+        }),
+      );
     } finally {
       setLoading(false);
     }
@@ -280,7 +285,7 @@ export default function MarketPricesPage() {
             <div className="flex h-full flex-col items-center justify-center rounded-xl border border-dashed border-[#dce5d8] bg-[#f9fbf8] px-4 text-center">
               <p className="text-sm font-semibold text-[#3a4b3f]">No market price records to chart</p>
               <p className="mt-1 text-xs text-[#738277]">
-                {hasFilters ? 'Try clearing your crop or county filters.' : 'Seed the database to populate regional market benchmarks.'}
+                {hasFilters ? 'Try clearing your crop or county filters.' : 'Regional market benchmarks haven’t been posted yet. Please check back later.'}
               </p>
             </div>
           ) : (
@@ -341,7 +346,7 @@ export default function MarketPricesPage() {
             <p className="mt-1 text-xs text-[#6e7e72]">
               {hasFilters
                 ? 'Adjust your search or filter selections to see more markets.'
-                : 'Run the database seed command to load regional price records.'}
+                : 'No regional market prices are available yet. Please check back soon.'}
             </p>
             {hasFilters && (
               <button

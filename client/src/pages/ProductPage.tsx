@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import axios from 'axios';
 import {
   ArrowLeft,
   CheckCircle2,
   MapPin,
   MessageSquarePlus,
   PackageCheck,
+  RefreshCw,
   ShieldCheck,
   ShoppingBasket,
   Sparkles,
@@ -23,6 +25,7 @@ import {
   getInitials,
   getProductImage,
 } from '../utils/produce';
+import { getFriendlyErrorMessage } from '../utils/errors';
 
 /** Product detail view with live order total calculation, stock updates, and farmer reviews. */
 export default function ProductPage() {
@@ -33,6 +36,7 @@ export default function ProductPage() {
   const [imgSrc, setImgSrc] = useState('');
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
+  const [loadError, setLoadError] = useState('');
 
   const [quantity, setQuantity] = useState(1);
   const [orderBusy, setOrderBusy] = useState(false);
@@ -58,40 +62,43 @@ export default function ProductPage() {
     }
   }, []);
 
-  useEffect(() => {
-    let active = true;
+  const loadProduct = useCallback(async () => {
     setLoading(true);
     setNotFound(false);
+    setLoadError('');
     setOrderNotice(null);
 
-    api
-      .get<Product>(`/products/${id}`)
-      .then(({ data }) => {
-        if (!active) return;
-        setProduct(data);
-        setImgSrc(getProductImage(data));
-        const maxQty = Number(data.quantity);
-        if (Number.isFinite(maxQty) && maxQty > 0 && maxQty < 1) {
-          setQuantity(maxQty);
-        } else {
-          setQuantity(1);
-        }
-        const farmerId = data.farmer?.id || data.farmerId;
-        if (farmerId) void loadReviews(farmerId);
-      })
-      .catch(() => {
-        if (!active) return;
-        setProduct(null);
+    try {
+      const { data } = await api.get<Product>(`/products/${id}`);
+      setProduct(data);
+      setImgSrc(getProductImage(data));
+      const maxQty = Number(data.quantity);
+      if (Number.isFinite(maxQty) && maxQty > 0 && maxQty < 1) {
+        setQuantity(maxQty);
+      } else {
+        setQuantity(1);
+      }
+      const farmerId = data.farmer?.id || data.farmerId;
+      if (farmerId) void loadReviews(farmerId);
+    } catch (err) {
+      setProduct(null);
+      if (axios.isAxiosError(err) && err.response?.status === 404) {
         setNotFound(true);
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-
-    return () => {
-      active = false;
-    };
+      } else {
+        setLoadError(
+          getFriendlyErrorMessage(err, {
+            fallback: 'We couldn’t load this produce listing right now. Please try again.',
+          }),
+        );
+      }
+    } finally {
+      setLoading(false);
+    }
   }, [id, loadReviews]);
+
+  useEffect(() => {
+    void loadProduct();
+  }, [loadProduct]);
 
   // Check if the authenticated buyer has at least one COMPLETED order with this farmer.
   useEffect(() => {
@@ -157,10 +164,12 @@ export default function ProductPage() {
         type: 'success',
         text: 'Order placed successfully. Track confirmation and pickup status in your dashboard.',
       });
-    } catch (err: any) {
+    } catch (err) {
       setOrderNotice({
         type: 'error',
-        text: err?.response?.data?.message || 'Could not place order. Please verify the quantity and try again.',
+        text: getFriendlyErrorMessage(err, {
+          fallback: 'We couldn’t place your order right now. Please check the quantity and try again.',
+        }),
       });
     } finally {
       setOrderBusy(false);
@@ -185,10 +194,12 @@ export default function ProductPage() {
         text: 'Thank you! Your farmer review has been saved.',
       });
       await loadReviews(farmerId);
-    } catch (err: any) {
+    } catch (err) {
       setReviewNotice({
         type: 'error',
-        text: err?.response?.data?.message || 'Unable to submit review right now.',
+        text: getFriendlyErrorMessage(err, {
+          fallback: 'We couldn’t save your review right now. Please try again.',
+        }),
       });
     } finally {
       setReviewBusy(false);
@@ -206,6 +217,36 @@ export default function ProductPage() {
             <div className="h-10 w-3/4 animate-pulse rounded-lg bg-[#e8efe5]" />
             <div className="h-20 w-full animate-pulse rounded-xl bg-[#f1f5ef]" />
             <div className="h-44 w-full animate-pulse rounded-2xl bg-[#f1f5ef]" />
+          </div>
+        </div>
+      </main>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <main className="mx-auto max-w-[1180px] px-[5%] py-16 lg:px-0">
+        <div className="mx-auto max-w-lg rounded-3xl border border-[#f2d6cf] bg-[#fff8f6] p-10 text-center">
+          <h1 className="font-display text-2xl font-extrabold text-[#3f1c16]">
+            Unable to load listing
+          </h1>
+          <p className="mt-2 text-sm text-[#7f534b]">{loadError}</p>
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
+            <button
+              type="button"
+              onClick={() => void loadProduct()}
+              className="inline-flex items-center gap-2 rounded-xl bg-forest px-5 py-3 text-sm font-bold text-white"
+            >
+              <RefreshCw className="h-4 w-4" />
+              Try again
+            </button>
+            <Link
+              to="/"
+              className="inline-flex items-center gap-2 rounded-xl border border-[#cfdccc] bg-white px-5 py-3 text-sm font-bold text-forest"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              Back to marketplace
+            </Link>
           </div>
         </div>
       </main>

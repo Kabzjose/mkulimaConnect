@@ -15,6 +15,7 @@ import {
   UserRound,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { getFriendlyErrorMessage } from '../utils/errors';
 
 /** Split-screen registration page with interactive Buyer/Farmer role selector cards. */
 export default function RegisterPage() {
@@ -50,10 +51,11 @@ export default function RegisterPage() {
         phone: form.phone.trim(),
       });
       navigate('/dashboard');
-    } catch (err: any) {
+    } catch (err) {
       setError(
-        err?.response?.data?.message ||
-          'Registration failed. Check your details or try another email address.',
+        getFriendlyErrorMessage(err, {
+          fallback: 'We couldn’t create your account right now. Please check your details and try again.',
+        }),
       );
     } finally {
       setBusy(false);

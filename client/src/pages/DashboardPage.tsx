@@ -35,6 +35,7 @@ import {
   getProductImage,
   PRODUCE_CATEGORIES,
 } from '../utils/produce';
+import { getFriendlyErrorMessage } from '../utils/errors';
 
 const STATUS_TABS: Array<{ key: 'ALL' | OrderStatus; label: string }> = [
   { key: 'ALL', label: 'All' },
@@ -105,8 +106,12 @@ export default function DashboardPage() {
       setMetrics(metricsRes.data);
       setOrders(Array.isArray(ordersRes.data) ? ordersRes.data : []);
       setMyProducts(Array.isArray(productsRes.data) ? productsRes.data : []);
-    } catch {
-      setLoadError('Could not load your dashboard data. Verify the API server is running and try again.');
+    } catch (err) {
+      setLoadError(
+        getFriendlyErrorMessage(err, {
+          fallback: 'We couldn’t load your dashboard right now. Please try again in a moment.',
+        }),
+      );
     } finally {
       setLoading(false);
     }
@@ -141,10 +146,12 @@ export default function DashboardPage() {
         imageUrl: '',
       }));
       await loadDashboard();
-    } catch (err: any) {
+    } catch (err) {
       setFormNotice({
         type: 'error',
-        text: err?.response?.data?.message || 'Could not publish listing. Please check your inputs.',
+        text: getFriendlyErrorMessage(err, {
+          fallback: 'We couldn’t publish your listing. Please check your details and try again.',
+        }),
       });
     } finally {
       setCreateBusy(false);
@@ -156,8 +163,12 @@ export default function DashboardPage() {
     try {
       await api.patch(`/orders/${orderId}/status`, { status: nextStatus });
       await loadDashboard();
-    } catch {
-      setLoadError('Unable to update order status right now. Please refresh and try again.');
+    } catch (err) {
+      setLoadError(
+        getFriendlyErrorMessage(err, {
+          fallback: 'We couldn’t update that order right now. Please refresh and try again.',
+        }),
+      );
     } finally {
       setUpdatingOrderId(null);
     }

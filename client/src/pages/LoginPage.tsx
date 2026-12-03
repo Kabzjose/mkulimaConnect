@@ -10,6 +10,7 @@ import {
   Sprout,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { getFriendlyErrorMessage } from '../utils/errors';
 
 /** Split-screen sign-in page with farm storytelling panel, password toggle, and demo quick-fill. */
 export default function LoginPage() {
@@ -28,10 +29,12 @@ export default function LoginPage() {
     try {
       await login(email.trim(), password);
       navigate('/dashboard');
-    } catch (err: any) {
+    } catch (err) {
       setError(
-        err?.response?.data?.message ||
-          'Unable to log in. Check your credentials and ensure the API server is running.',
+        getFriendlyErrorMessage(err, {
+          isAuthAttempt: true,
+          fallback: 'We couldn’t log you in right now. Please check your email and password and try again.',
+        }),
       );
     } finally {
       setBusy(false);
@@ -155,10 +158,10 @@ export default function LoginPage() {
             </button>
           </form>
 
-          {/* Quick-fill demo credentials for seeded local dev */}
+          {/* Quick-fill demo credentials */}
           <div className="mt-6 rounded-2xl border border-[#e6ede3] bg-[#f8faf6] p-4">
             <p className="text-[11px] font-bold uppercase tracking-wider text-[#5e7463]">
-              Quick-fill seeded demo account
+              Try a demo account
             </p>
             <div className="mt-2.5 flex flex-wrap gap-2">
               <button

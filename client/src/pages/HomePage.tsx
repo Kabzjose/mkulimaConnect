@@ -20,6 +20,7 @@ import type { MarketPrice, Product } from '../types';
 import ProductCard from '../components/ProductCard';
 import ProductCardSkeleton from '../components/ProductCardSkeleton';
 import { formatKes, PRODUCE_CATEGORIES } from '../utils/produce';
+import { getFriendlyErrorMessage } from '../utils/errors';
 
 type SortOption = 'newest' | 'price-asc' | 'price-desc' | 'stock-desc';
 
@@ -97,9 +98,13 @@ export default function HomePage() {
         },
       });
       setProducts(Array.isArray(data) ? data : []);
-    } catch {
+    } catch (err) {
       setProducts([]);
-      setError('Unable to reach the marketplace API right now. Make sure the server is running and try again.');
+      setError(
+        getFriendlyErrorMessage(err, {
+          fallback: 'We couldn’t load fresh produce listings right now. Please try again in a moment.',
+        }),
+      );
     } finally {
       setLoading(false);
     }
@@ -552,7 +557,7 @@ export default function HomePage() {
               <p className="mt-1.5 max-w-md text-sm text-[#6b7a6f]">
                 {hasActiveFilters
                   ? 'Try clearing your search terms or switching to another category or county.'
-                  : 'Farmers have not published active produce listings yet—or run the seed script to populate sample crops.'}
+                  : 'No produce is listed right now. Check back soon or be the first farmer to post a harvest.'}
               </p>
               <div className="mt-6 flex flex-wrap justify-center gap-3">
                 {hasActiveFilters && (
