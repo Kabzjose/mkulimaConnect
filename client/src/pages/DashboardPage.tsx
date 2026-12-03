@@ -1,21 +1,952 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Plus, Package, ShoppingBag, Banknote } from 'lucide-react';
+import {
+  Area,
+  AreaChart,
+  CartesianGrid,
+  Cell,
+  Pie,
+  PieChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts';
+import {
+  Banknote,
+  CheckCircle2,
+  Clock,
+  ExternalLink,
+  Image as ImageIcon,
+  Package,
+  Plus,
+  RefreshCw,
+  ShoppingBag,
+  Sprout,
+} from 'lucide-react';
 import api from '../services/api';
 import { useAuth } from '../context/AuthContext';
+import type { DashboardMetrics, Order, OrderStatus, Product } from '../types';
+import {
+  formatKes,
+  formatShortDate,
+  getCategoryFallbackImage,
+  getOrderStatusMeta,
+  getProductImage,
+  PRODUCE_CATEGORIES,
+} from '../utils/produce';
 
+const STATUS_TABS: Array<{ key: 'ALL' | OrderStatus; label: string }> = [
+  { key: 'ALL', label: 'All' },
+  { key: 'PENDING', label: 'Pending' },
+  { key: 'CONFIRMED', label: 'Confirmed' },
+  { key: 'READY', label: 'Ready' },
+  { key: 'COMPLETED', label: 'Completed' },
+  { key: 'CANCELLED', label: 'Cancelled' },
+];
+
+const STATUS_CHART_COLORS: Record<OrderStatus, string> = {
+  PENDING: '#d97706',
+  CONFIRMED: '#0284c7',
+  READY: '#4f46e5',
+  COMPLETED: '#2f7547',
+  CANCELLED: '#e11d48',
+};
+
+/** Role-aware workspace for farmers and buyers with analytics charts, listings, and order tracking. */
 export default function DashboardPage() {
-  const {user}=useAuth(); const [metrics,setMetrics]=useState<any>(null); const [orders,setOrders]=useState<any[]>([]);
-  const [form,setForm]=useState({name:'',category:'Vegetables',description:'',price:'',quantity:'',unit:'kg',location:user?.location||''}); const [message,setMessage]=useState('');
-  const load=()=>{api.get('/analytics/dashboard').then(r=>setMetrics(r.data)).catch(()=>{});api.get('/orders').then(r=>setOrders(r.data)).catch(()=>{});};
-  useEffect(()=>{load();},[]);
-  const create=async(e:React.FormEvent)=>{e.preventDefault();try{await api.post('/products',{...form,price:Number(form.price),quantity:Number(form.quantity)});setMessage('Produce listing published.');setForm({...form,name:'',description:'',price:'',quantity:''});load();}catch(e:any){setMessage(e?.response?.data?.message||'Could not create listing.');}};
-  const status=async(id:string,next:string)=>{await api.patch(`/orders/${id}/status`,{status:next});load();};
-  if(!user)return <main className="content-page"><h1>Sign in to view your dashboard</h1><Link to="/login" className="button">Log in</Link></main>;
-  const farmer=user.role==='FARMER';
-  return <main className="dashboard-page"><div className="dashboard-heading"><div><div className="eyebrow dark">{farmer?'FARMER WORKSPACE':'BUYER WORKSPACE'}</div><h1>Good day, {user.name.split(' ')[0]}.</h1><p>Here’s what’s happening with your marketplace activity.</p></div>{farmer&&<a href="#new-listing" className="button"><Plus size={17}/> Add produce</a>}</div>
-    <div className="metric-grid"><div className="metric-card"><span><Package/></span><small>{farmer?'Active listings':'Orders placed'}</small><strong>{metrics?.products??metrics?.orders??'—'}</strong></div><div className="metric-card"><span><ShoppingBag/></span><small>{farmer?'Orders received':'Total orders'}</small><strong>{farmer?metrics?.orders??'—':metrics?.orders??'—'}</strong></div><div className="metric-card"><span><Banknote/></span><small>{farmer?'Completed sales':'Total spend'}</small><strong>KSh {Number(metrics?.completedSalesKes??metrics?.totalSpendKes??0).toLocaleString('en-KE')}</strong></div></div>
-    {farmer&&<section className="dashboard-panel" id="new-listing"><h2>List new produce</h2><p>Tell buyers what you have available.</p><form className="listing-form" onSubmit={create}>{[['name','Produce name'],['price','Price per unit (KSh)'],['quantity','Available quantity'],['location','Farm / pickup location']].map(([key,label])=><label key={key}>{label}<input required type={key==='price'||key==='quantity'?'number':'text'} min={key==='price'||key==='quantity'?'0.01':undefined} step="0.01" value={(form as any)[key]} onChange={e=>setForm({...form,[key]:e.target.value})}/></label>)}<label>Category<select value={form.category} onChange={e=>setForm({...form,category:e.target.value})}><option>Vegetables</option><option>Fruits</option><option>Cereals</option><option>Tubers</option></select></label><label>Unit<select value={form.unit} onChange={e=>setForm({...form,unit:e.target.value})}><option>kg</option><option>bag</option><option>crate</option><option>piece</option></select></label><label className="wide-field">Description<textarea value={form.description} onChange={e=>setForm({...form,description:e.target.value})}/></label><button className="button">Publish listing</button></form>{message&&<div className="notice">{message}</div>}</section>}
-    <section className="dashboard-panel"><h2>{farmer?'Incoming orders':'Your orders'}</h2>{orders.length===0?<p className="muted">No orders yet. Browse the marketplace to get started.</p>:<div className="table-wrap"><table><thead><tr><th>Produce</th><th>Quantity</th><th>Total</th><th>Status</th>{farmer&&<th>Action</th>}</tr></thead><tbody>{orders.map(o=><tr key={o.id}><td>{o.product?.name}</td><td>{Number(o.quantity)} {o.product?.unit}</td><td>KSh {Number(o.totalPrice).toLocaleString('en-KE')}</td><td><span className="status-pill">{o.status}</span></td>{farmer&&<td>{o.status==='PENDING'&&<button className="table-action" onClick={()=>status(o.id,'CONFIRMED')}>Confirm</button>}{o.status==='CONFIRMED'&&<button className="table-action" onClick={()=>status(o.id,'READY')}>Mark ready</button>}{o.status==='READY'&&<button className="table-action" onClick={()=>status(o.id,'COMPLETED')}>Complete</button>}</td>}</tr>)}</tbody></table></div>}</section>
-  </main>;
+  const { user } = useAuth();
+  const isFarmer = user?.role === 'FARMER';
+
+  const [metrics, setMetrics] = useState<DashboardMetrics | null>(null);
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [myProducts, setMyProducts] = useState<Product[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
+
+  const [statusFilter, setStatusFilter] = useState<'ALL' | OrderStatus>('ALL');
+  const [updatingOrderId, setUpdatingOrderId] = useState<string | null>(null);
+  const [showCreateForm, setShowCreateForm] = useState(false);
+
+  const [form, setForm] = useState({
+    name: '',
+    category: 'Vegetables',
+    description: '',
+    price: '',
+    quantity: '',
+    unit: 'kg',
+    location: user?.location || '',
+    imageUrl: '',
+  });
+  const [createBusy, setCreateBusy] = useState(false);
+  const [formNotice, setFormNotice] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+
+  const loadDashboard = useCallback(async () => {
+    if (!user) return;
+    setLoading(true);
+    setLoadError('');
+    try {
+      const requests: [
+        Promise<{ data: DashboardMetrics }>,
+        Promise<{ data: Order[] }>,
+        Promise<{ data: Product[] }> | null,
+      ] = [
+        api.get<DashboardMetrics>('/analytics/dashboard'),
+        api.get<Order[]>('/orders'),
+        user.role === 'FARMER' ? api.get<Product[]>('/products/mine') : null,
+      ];
+
+      const [metricsRes, ordersRes, productsRes] = await Promise.all([
+        requests[0],
+        requests[1],
+        requests[2] ?? Promise.resolve({ data: [] as Product[] }),
+      ]);
+
+      setMetrics(metricsRes.data);
+      setOrders(Array.isArray(ordersRes.data) ? ordersRes.data : []);
+      setMyProducts(Array.isArray(productsRes.data) ? productsRes.data : []);
+    } catch {
+      setLoadError('Could not load your dashboard data. Verify the API server is running and try again.');
+    } finally {
+      setLoading(false);
+    }
+  }, [user]);
+
+  useEffect(() => {
+    void loadDashboard();
+  }, [loadDashboard]);
+
+  const handleCreateListing = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setCreateBusy(true);
+    setFormNotice(null);
+    try {
+      await api.post('/products', {
+        name: form.name.trim(),
+        category: form.category,
+        location: form.location.trim(),
+        description: form.description.trim() || undefined,
+        price: Number(form.price),
+        quantity: Number(form.quantity),
+        unit: form.unit,
+        imageUrl: form.imageUrl.trim() || undefined,
+      });
+      setFormNotice({ type: 'success', text: 'Produce listing published to the marketplace.' });
+      setForm((prev) => ({
+        ...prev,
+        name: '',
+        description: '',
+        price: '',
+        quantity: '',
+        imageUrl: '',
+      }));
+      await loadDashboard();
+    } catch (err: any) {
+      setFormNotice({
+        type: 'error',
+        text: err?.response?.data?.message || 'Could not publish listing. Please check your inputs.',
+      });
+    } finally {
+      setCreateBusy(false);
+    }
+  };
+
+  const handleOrderStatus = async (orderId: string, nextStatus: OrderStatus) => {
+    setUpdatingOrderId(orderId);
+    try {
+      await api.patch(`/orders/${orderId}/status`, { status: nextStatus });
+      await loadDashboard();
+    } catch {
+      setLoadError('Unable to update order status right now. Please refresh and try again.');
+    } finally {
+      setUpdatingOrderId(null);
+    }
+  };
+
+  const filteredOrders = useMemo(() => {
+    if (statusFilter === 'ALL') return orders;
+    return orders.filter((order) => order.status === statusFilter);
+  }, [orders, statusFilter]);
+
+  const activeOrderCount = useMemo(
+    () => orders.filter((order) => ['PENDING', 'CONFIRMED', 'READY'].includes(order.status)).length,
+    [orders],
+  );
+
+  const completedOrderCount = useMemo(
+    () => orders.filter((order) => order.status === 'COMPLETED').length,
+    [orders],
+  );
+
+  // Build daily order volume & revenue/spend series for the Recharts area chart.
+  const trendData = useMemo(() => {
+    const byDay = new Map<string, { day: string; amount: number; count: number; sortKey: number }>();
+    for (const order of orders) {
+      if (order.status === 'CANCELLED') continue;
+      const date = new Date(order.createdAt);
+      if (Number.isNaN(date.getTime())) continue;
+      const key = date.toISOString().slice(0, 10);
+      const label = date.toLocaleDateString('en-KE', { month: 'short', day: 'numeric' });
+      const prev = byDay.get(key) ?? { day: label, amount: 0, count: 0, sortKey: date.getTime() };
+      prev.amount += Number(order.totalPrice) || 0;
+      prev.count += 1;
+      byDay.set(key, prev);
+    }
+    return Array.from(byDay.values())
+      .sort((a, b) => a.sortKey - b.sortKey)
+      .slice(-10);
+  }, [orders]);
+
+  // Build status breakdown for the Recharts donut chart.
+  const statusBreakdown = useMemo(() => {
+    const counts = new Map<OrderStatus, number>();
+    for (const order of orders) {
+      counts.set(order.status, (counts.get(order.status) ?? 0) + 1);
+    }
+    return (Array.from(counts.entries()) as Array<[OrderStatus, number]>).map(([status, value]) => ({
+      status,
+      name: getOrderStatusMeta(status).label,
+      value,
+      color: STATUS_CHART_COLORS[status],
+    }));
+  }, [orders]);
+
+  if (!user) {
+    return (
+      <main className="mx-auto max-w-[1180px] px-[5%] py-16 lg:px-0">
+        <div className="mx-auto max-w-lg rounded-3xl border border-[#e4ebe1] bg-[#f8faf6] p-10 text-center">
+          <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-[#e7f1e3] text-forest">
+            <Sprout className="h-6 w-6" />
+          </span>
+          <h1 className="mt-4 font-display text-2xl font-extrabold text-forest">
+            Sign in to view your workspace
+          </h1>
+          <p className="mt-2 text-sm text-[#66766a]">
+            Access your orders, analytics, and farm produce listings once signed in.
+          </p>
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
+            <Link
+              to="/login"
+              className="rounded-xl bg-forest px-5 py-3 text-sm font-bold text-white hover:bg-[#113020]"
+            >
+              Log in
+            </Link>
+            <Link
+              to="/register"
+              className="rounded-xl border border-[#cfdccc] bg-white px-5 py-3 text-sm font-bold text-forest hover:bg-[#f2f7f0]"
+            >
+              Create account
+            </Link>
+          </div>
+        </div>
+      </main>
+    );
+  }
+
+  return (
+    <main className="mx-auto max-w-[1180px] px-[5%] py-10 pb-20 lg:px-0 lg:py-12">
+      {/* Header */}
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        <div>
+          <p className="text-[11px] font-extrabold uppercase tracking-[1.6px] text-[#5e7a63]">
+            {isFarmer ? 'Farmer workspace' : 'Buyer workspace'}
+          </p>
+          <h1 className="mt-1 font-display text-3xl font-extrabold tracking-tight text-[#152d1f]">
+            Good day, {user.name.split(' ')[0]}.
+          </h1>
+          <p className="mt-1 text-sm text-[#66766a]">
+            {isFarmer
+              ? 'Monitor sales performance, manage produce stock, and fulfill buyer orders.'
+              : 'Track your active produce orders and review your marketplace spending.'}
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            onClick={() => void loadDashboard()}
+            className="inline-flex items-center gap-2 rounded-xl border border-[#d6e1d2] bg-white px-4 py-2.5 text-xs font-bold text-forest transition-colors hover:bg-[#f4f8f2]"
+          >
+            <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
+            Refresh
+          </button>
+
+          {isFarmer ? (
+            <button
+              type="button"
+              onClick={() => setShowCreateForm((open) => !open)}
+              className="inline-flex items-center gap-2 rounded-xl bg-forest px-5 py-2.5 text-xs font-bold text-white shadow-sm transition-colors hover:bg-[#113020]"
+            >
+              <Plus className="h-4 w-4" />
+              {showCreateForm ? 'Hide listing form' : 'Add produce listing'}
+            </button>
+          ) : (
+            <Link
+              to="/"
+              className="inline-flex items-center gap-2 rounded-xl bg-forest px-5 py-2.5 text-xs font-bold text-white shadow-sm transition-colors hover:bg-[#113020]"
+            >
+              <ShoppingBag className="h-4 w-4" />
+              Browse marketplace
+            </Link>
+          )}
+        </div>
+      </div>
+
+      {loadError && (
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#f2d6cf] bg-[#fff6f4] px-5 py-4 text-sm text-[#9c3625]">
+          <span>{loadError}</span>
+          <button
+            type="button"
+            onClick={() => void loadDashboard()}
+            className="rounded-lg bg-[#9c3625] px-3.5 py-1.5 text-xs font-bold text-white"
+          >
+            Retry
+          </button>
+        </div>
+      )}
+
+      {/* KPI Grid */}
+      <section className="mt-7 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="rounded-2xl border border-[#e4ebe1] bg-white p-5 shadow-sm">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-[#6c7c70]">
+              {isFarmer ? 'Total listings' : 'Orders placed'}
+            </span>
+            <span className="grid h-9 w-9 place-items-center rounded-xl bg-[#eaf4e6] text-leaf">
+              <Package className="h-4 w-4" />
+            </span>
+          </div>
+          <strong className="mt-3 block font-display text-2xl font-extrabold text-forest">
+            {loading ? '—' : isFarmer ? (metrics?.products ?? myProducts.length) : (metrics?.orders ?? orders.length)}
+          </strong>
+          <p className="mt-1 text-[11px] text-[#78877c]">
+            {isFarmer
+              ? `${myProducts.filter((p) => p.status === 'ACTIVE').length} active in catalog`
+              : `${completedOrderCount} completed deliveries`}
+          </p>
+        </div>
+
+        <div className="rounded-2xl border border-[#e4ebe1] bg-white p-5 shadow-sm">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-[#6c7c70]">
+              {isFarmer ? 'Orders received' : 'Active orders'}
+            </span>
+            <span className="grid h-9 w-9 place-items-center rounded-xl bg-[#eaf4e6] text-leaf">
+              <ShoppingBag className="h-4 w-4" />
+            </span>
+          </div>
+          <strong className="mt-3 block font-display text-2xl font-extrabold text-forest">
+            {loading ? '—' : isFarmer ? (metrics?.orders ?? orders.length) : activeOrderCount}
+          </strong>
+          <p className="mt-1 text-[11px] text-[#78877c]">
+            {isFarmer ? 'Across all produce listings' : 'Pending, confirmed, or ready'}
+          </p>
+        </div>
+
+        <div className="rounded-2xl border border-[#e4ebe1] bg-white p-5 shadow-sm">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-[#6c7c70]">
+              {isFarmer ? 'Pending fulfillment' : 'Completed orders'}
+            </span>
+            <span className="grid h-9 w-9 place-items-center rounded-xl bg-amber-50 text-amber-700">
+              {isFarmer ? <Clock className="h-4 w-4" /> : <CheckCircle2 className="h-4 w-4" />}
+            </span>
+          </div>
+          <strong className="mt-3 block font-display text-2xl font-extrabold text-forest">
+            {loading ? '—' : isFarmer ? activeOrderCount : completedOrderCount}
+          </strong>
+          <p className="mt-1 text-[11px] text-[#78877c]">
+            {isFarmer ? 'Orders awaiting next action' : 'Ready for farmer review'}
+          </p>
+        </div>
+
+        <div className="rounded-2xl border border-[#e4ebe1] bg-forest p-5 text-white shadow-sm">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-[#cde0cb]">
+              {isFarmer ? 'Completed sales' : 'Total spend'}
+            </span>
+            <span className="grid h-9 w-9 place-items-center rounded-xl bg-white/15 text-[#c7e6b3]">
+              <Banknote className="h-4 w-4" />
+            </span>
+          </div>
+          <strong className="mt-3 block font-display text-2xl font-extrabold">
+            {loading
+              ? '—'
+              : formatKes(metrics?.completedSalesKes ?? metrics?.totalSpendKes ?? 0)}
+          </strong>
+          <p className="mt-1 text-[11px] text-[#bfd6bd]">
+            {isFarmer ? 'Revenue from completed orders' : 'Excludes cancelled orders'}
+          </p>
+        </div>
+      </section>
+
+      {/* Recharts Analytics Row */}
+      <section className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <div className="rounded-2xl border border-[#e4ebe1] bg-white p-6 shadow-sm lg:col-span-8">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="font-display text-base font-extrabold text-[#17281e]">
+                {isFarmer ? 'Order revenue trend' : 'Order spend trend'}
+              </h2>
+              <p className="text-xs text-[#6f7e73]">
+                Daily non-cancelled order value across your recent activity
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-5 h-60 w-full">
+            {trendData.length === 0 ? (
+              <div className="flex h-full flex-col items-center justify-center rounded-xl border border-dashed border-[#dce5d8] bg-[#f9fbf8] px-4 text-center">
+                <p className="text-sm font-semibold text-[#3a4b3f]">No order trend data yet</p>
+                <p className="mt-1 text-xs text-[#738277]">
+                  Your chart will populate automatically as orders are placed.
+                </p>
+              </div>
+            ) : (
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={trendData} margin={{ top: 10, right: 12, left: 0, bottom: 0 }}>
+                  <defs>
+                    <linearGradient id="mkulimaRevenueGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#2f7547" stopOpacity={0.28} />
+                      <stop offset="95%" stopColor="#2f7547" stopOpacity={0.02} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#edf2ea" vertical={false} />
+                  <XAxis dataKey="day" tick={{ fontSize: 11, fill: '#6c7b70' }} axisLine={false} tickLine={false} />
+                  <YAxis
+                    tick={{ fontSize: 11, fill: '#6c7b70' }}
+                    axisLine={false}
+                    tickLine={false}
+                    tickFormatter={(val) => `${Number(val).toLocaleString('en-KE')}`}
+                  />
+                  <Tooltip
+                    formatter={(value: number) => [formatKes(value), isFarmer ? 'Order value' : 'Spend']}
+                    contentStyle={{
+                      borderRadius: '12px',
+                      border: '1px solid #dce6d7',
+                      fontSize: '12px',
+                    }}
+                  />
+                  <Area
+                    type="monotone"
+                    dataKey="amount"
+                    stroke="#173f2b"
+                    strokeWidth={2.5}
+                    fill="url(#mkulimaRevenueGrad)"
+                  />
+                </AreaChart>
+              </ResponsiveContainer>
+            )}
+          </div>
+        </div>
+
+        <div className="rounded-2xl border border-[#e4ebe1] bg-white p-6 shadow-sm lg:col-span-4">
+          <h2 className="font-display text-base font-extrabold text-[#17281e]">
+            Orders by status
+          </h2>
+          <p className="text-xs text-[#6f7e73]">Current fulfillment distribution</p>
+
+          {statusBreakdown.length === 0 ? (
+            <div className="mt-5 flex h-60 flex-col items-center justify-center rounded-xl border border-dashed border-[#dce5d8] bg-[#f9fbf8] px-4 text-center">
+              <p className="text-sm font-semibold text-[#3a4b3f]">No orders yet</p>
+              <p className="mt-1 text-xs text-[#738277]">
+                Status counts appear once you have active or past orders.
+              </p>
+            </div>
+          ) : (
+            <div className="mt-4 flex flex-col items-center">
+              <div className="h-44 w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie
+                      data={statusBreakdown}
+                      dataKey="value"
+                      nameKey="name"
+                      innerRadius={45}
+                      outerRadius={70}
+                      paddingAngle={3}
+                    >
+                      {statusBreakdown.map((entry) => (
+                        <Cell key={entry.status} fill={entry.color} />
+                      ))}
+                    </Pie>
+                    <Tooltip
+                      contentStyle={{
+                        borderRadius: '12px',
+                        border: '1px solid #dce6d7',
+                        fontSize: '12px',
+                      }}
+                    />
+                  </PieChart>
+                </ResponsiveContainer>
+              </div>
+              <div className="mt-2 grid w-full grid-cols-2 gap-2">
+                {statusBreakdown.map((item) => (
+                  <div
+                    key={item.status}
+                    className="flex items-center justify-between rounded-lg bg-[#f8faf6] px-2.5 py-1.5 text-xs"
+                  >
+                    <span className="flex items-center gap-1.5 font-medium text-[#3b4b40]">
+                      <span
+                        className="h-2.5 w-2.5 rounded-full"
+                        style={{ backgroundColor: item.color }}
+                      />
+                      {item.name}
+                    </span>
+                    <strong className="font-display text-forest">{item.value}</strong>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* Farmer: Create Produce Form (Collapsible) */}
+      {isFarmer && showCreateForm && (
+        <section
+          id="new-listing"
+          className="mt-6 rounded-2xl border border-[#d6e3d1] bg-[#f8faf6] p-6 shadow-sm"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="font-display text-lg font-extrabold text-[#17281e]">
+                Publish a new produce listing
+              </h2>
+              <p className="text-xs text-[#67766b]">
+                Add harvest details, pricing, and an optional photo URL for buyers.
+              </p>
+            </div>
+          </div>
+
+          <form onSubmit={handleCreateListing} className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <label className="block text-xs font-bold text-[#4e5d52]">
+              Produce name
+              <input
+                required
+                value={form.name}
+                onChange={(e) => setForm({ ...form, name: e.target.value })}
+                placeholder="e.g. Fresh Roma Tomatoes"
+                className="mt-1.5 h-11 w-full rounded-xl border border-[#d9e2d6] bg-white px-3.5 text-sm font-normal text-[#17281e] outline-none focus:border-leaf"
+              />
+            </label>
+
+            <label className="block text-xs font-bold text-[#4e5d52]">
+              Farm / pickup location
+              <input
+                required
+                value={form.location}
+                onChange={(e) => setForm({ ...form, location: e.target.value })}
+                placeholder="e.g. Kangema, Murang’a"
+                className="mt-1.5 h-11 w-full rounded-xl border border-[#d9e2d6] bg-white px-3.5 text-sm font-normal text-[#17281e] outline-none focus:border-leaf"
+              />
+            </label>
+
+            <label className="block text-xs font-bold text-[#4e5d52]">
+              Category
+              <select
+                value={form.category}
+                onChange={(e) => setForm({ ...form, category: e.target.value })}
+                className="mt-1.5 h-11 w-full rounded-xl border border-[#d9e2d6] bg-white px-3.5 text-sm font-normal text-[#17281e] outline-none focus:border-leaf"
+              >
+                {PRODUCE_CATEGORIES.map((cat) => (
+                  <option key={cat.name} value={cat.name}>
+                    {cat.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <div className="grid grid-cols-2 gap-3">
+              <label className="block text-xs font-bold text-[#4e5d52]">
+                Price per unit (KSh)
+                <input
+                  required
+                  type="number"
+                  min="0.01"
+                  step="0.01"
+                  value={form.price}
+                  onChange={(e) => setForm({ ...form, price: e.target.value })}
+                  placeholder="85"
+                  className="mt-1.5 h-11 w-full rounded-xl border border-[#d9e2d6] bg-white px-3.5 text-sm font-normal text-[#17281e] outline-none focus:border-leaf"
+                />
+              </label>
+
+              <label className="block text-xs font-bold text-[#4e5d52]">
+                Available stock
+                <div className="mt-1.5 flex gap-2">
+                  <input
+                    required
+                    type="number"
+                    min="0.01"
+                    step="0.01"
+                    value={form.quantity}
+                    onChange={(e) => setForm({ ...form, quantity: e.target.value })}
+                    placeholder="120"
+                    className="h-11 w-full rounded-xl border border-[#d9e2d6] bg-white px-3 text-sm font-normal text-[#17281e] outline-none focus:border-leaf"
+                  />
+                  <select
+                    value={form.unit}
+                    onChange={(e) => setForm({ ...form, unit: e.target.value })}
+                    aria-label="Unit"
+                    className="h-11 rounded-xl border border-[#d9e2d6] bg-white px-2.5 text-sm font-normal text-[#17281e] outline-none focus:border-leaf"
+                  >
+                    <option>kg</option>
+                    <option>bag</option>
+                    <option>crate</option>
+                    <option>piece</option>
+                  </select>
+                </div>
+              </label>
+            </div>
+
+            <div className="sm:col-span-2">
+              <label className="block text-xs font-bold text-[#4e5d52]">
+                Photo URL (optional)
+                <div className="mt-1.5 flex items-center gap-3">
+                  <div className="flex h-11 flex-1 items-center gap-2 rounded-xl border border-[#d9e2d6] bg-white px-3.5 focus-within:border-leaf">
+                    <ImageIcon className="h-4 w-4 shrink-0 text-[#79887d]" />
+                    <input
+                      type="url"
+                      value={form.imageUrl}
+                      onChange={(e) => setForm({ ...form, imageUrl: e.target.value })}
+                      placeholder="https://... (leave blank for automatic category photo)"
+                      className="w-full bg-transparent text-sm font-normal text-[#17281e] outline-none"
+                    />
+                  </div>
+                  <img
+                    src={form.imageUrl.trim() || getCategoryFallbackImage(form.category)}
+                    alt="Listing preview"
+                    onError={(e) => {
+                      e.currentTarget.src = getCategoryFallbackImage(form.category);
+                    }}
+                    className="h-11 w-14 shrink-0 rounded-xl border border-[#d9e2d6] object-cover"
+                  />
+                </div>
+              </label>
+            </div>
+
+            <label className="block text-xs font-bold text-[#4e5d52] sm:col-span-2">
+              Description
+              <textarea
+                rows={3}
+                value={form.description}
+                onChange={(e) => setForm({ ...form, description: e.target.value })}
+                placeholder="Describe harvest freshness, grading, or pickup instructions..."
+                className="mt-1.5 w-full rounded-xl border border-[#d9e2d6] bg-white p-3.5 text-sm font-normal text-[#17281e] outline-none focus:border-leaf"
+              />
+            </label>
+
+            <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
+              <button
+                type="submit"
+                disabled={createBusy}
+                className="inline-flex items-center gap-2 rounded-xl bg-forest px-6 py-3 text-xs font-bold text-white transition-colors hover:bg-[#113020] disabled:opacity-60"
+              >
+                <Plus className="h-4 w-4" />
+                {createBusy ? 'Publishing…' : 'Publish listing'}
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowCreateForm(false)}
+                className="rounded-xl border border-[#cfdccc] bg-white px-4 py-3 text-xs font-bold text-[#4d5c51] hover:bg-[#f2f6f0]"
+              >
+                Cancel
+              </button>
+            </div>
+          </form>
+
+          {formNotice && (
+            <div
+              className={`mt-4 rounded-xl px-4 py-3 text-xs font-semibold ${
+                formNotice.type === 'success'
+                  ? 'bg-emerald-50 text-emerald-900'
+                  : 'bg-rose-50 text-rose-800'
+              }`}
+            >
+              {formNotice.text}
+            </div>
+          )}
+        </section>
+      )}
+
+      {/* Farmer: My Produce Listings */}
+      {isFarmer && (
+        <section className="mt-6 rounded-2xl border border-[#e4ebe1] bg-white p-6 shadow-sm">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="font-display text-lg font-extrabold text-[#17281e]">
+                Your produce listings
+              </h2>
+              <p className="text-xs text-[#6f7e73]">
+                Live inventory and pricing published from your farm account
+              </p>
+            </div>
+            {!showCreateForm && (
+              <button
+                type="button"
+                onClick={() => setShowCreateForm(true)}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#edf4ea] px-3.5 py-2 text-xs font-bold text-forest hover:bg-[#dfebd9]"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                New listing
+              </button>
+            )}
+          </div>
+
+          {loading ? (
+            <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {Array.from({ length: 3 }).map((_, idx) => (
+                <div key={idx} className="h-24 animate-pulse rounded-xl bg-[#f1f5ef]" />
+              ))}
+            </div>
+          ) : myProducts.length === 0 ? (
+            <div className="mt-5 rounded-xl border border-dashed border-[#dce5d8] bg-[#f9fbf8] p-8 text-center">
+              <p className="font-display text-sm font-bold text-[#1f3326]">
+                You haven’t published any produce yet
+              </p>
+              <p className="mt-1 text-xs text-[#6e7e72]">
+                Click “Add produce listing” to reach buyers directly.
+              </p>
+            </div>
+          ) : (
+            <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {myProducts.map((item) => {
+                const soldOut = item.status === 'SOLD_OUT' || Number(item.quantity) <= 0;
+                return (
+                  <div
+                    key={item.id}
+                    className="flex items-center gap-3.5 rounded-2xl border border-[#e6ede3] bg-[#fbfcfa] p-3.5 transition-colors hover:border-[#c9d9c4]"
+                  >
+                    <img
+                      src={getProductImage(item)}
+                      alt={item.name}
+                      onError={(e) => {
+                        e.currentTarget.src = getCategoryFallbackImage(item.category);
+                      }}
+                      className="h-16 w-16 shrink-0 rounded-xl object-cover"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="truncate font-display text-sm font-extrabold text-[#17281e]">
+                          {item.name}
+                        </span>
+                        <span
+                          className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                            soldOut
+                              ? 'bg-stone-200 text-stone-700'
+                              : 'bg-emerald-100 text-emerald-800'
+                          }`}
+                        >
+                          {soldOut ? 'Sold out' : 'Active'}
+                        </span>
+                      </div>
+                      <p className="mt-0.5 text-xs font-bold text-forest">
+                        {formatKes(item.price)} / {item.unit}
+                      </p>
+                      <div className="mt-1 flex items-center justify-between text-[11px] text-[#6b7b6f]">
+                        <span>
+                          {Number(item.quantity).toLocaleString('en-KE')} {item.unit} left
+                        </span>
+                        <Link
+                          to={`/products/${item.id}`}
+                          className="inline-flex items-center gap-1 font-bold text-leaf hover:underline"
+                        >
+                          View
+                          <ExternalLink className="h-3 w-3" />
+                        </Link>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </section>
+      )}
+
+      {/* Orders Table */}
+      <section className="mt-6 rounded-2xl border border-[#e4ebe1] bg-white p-6 shadow-sm">
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+          <div>
+            <h2 className="font-display text-lg font-extrabold text-[#17281e]">
+              {isFarmer ? 'Incoming buyer orders' : 'Your produce orders'}
+            </h2>
+            <p className="text-xs text-[#6f7e73]">
+              Filter by status and track every step from order placement to completion
+            </p>
+          </div>
+
+          <div className="flex flex-wrap gap-1.5">
+            {STATUS_TABS.map((tab) => {
+              const active = statusFilter === tab.key;
+              return (
+                <button
+                  key={tab.key}
+                  type="button"
+                  onClick={() => setStatusFilter(tab.key)}
+                  className={`rounded-full px-3 py-1.5 text-xs font-bold transition-colors ${
+                    active
+                      ? 'bg-forest text-white'
+                      : 'bg-[#f4f7f2] text-[#5c6c60] hover:bg-[#e8f0e4]'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="mt-5">
+          {loading ? (
+            <div className="space-y-3">
+              <div className="h-12 animate-pulse rounded-xl bg-[#f1f5ef]" />
+              <div className="h-12 animate-pulse rounded-xl bg-[#f1f5ef]" />
+              <div className="h-12 animate-pulse rounded-xl bg-[#f1f5ef]" />
+            </div>
+          ) : filteredOrders.length === 0 ? (
+            <div className="rounded-xl border border-dashed border-[#dce5d8] bg-[#f9fbf8] p-10 text-center">
+              <p className="font-display text-sm font-bold text-[#1f3326]">
+                {statusFilter === 'ALL'
+                  ? 'No orders yet'
+                  : `No ${statusFilter.toLowerCase()} orders`}
+              </p>
+              <p className="mt-1 text-xs text-[#6e7e72]">
+                {isFarmer
+                  ? 'Orders placed on your produce listings will appear here.'
+                  : 'Browse the marketplace to place your first direct farm order.'}
+              </p>
+              {!isFarmer && statusFilter === 'ALL' && (
+                <Link
+                  to="/"
+                  className="mt-4 inline-flex items-center gap-2 rounded-xl bg-forest px-4 py-2 text-xs font-bold text-white"
+                >
+                  Explore marketplace
+                </Link>
+              )}
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[640px] border-collapse text-left text-xs">
+                <thead>
+                  <tr className="border-b border-[#e8efe5] text-[11px] font-bold uppercase tracking-wider text-[#6e7e72]">
+                    <th className="py-3 pr-4">Produce</th>
+                    <th className="py-3 pr-4">{isFarmer ? 'Buyer' : 'Farmer'}</th>
+                    <th className="py-3 pr-4">Quantity</th>
+                    <th className="py-3 pr-4">Total</th>
+                    <th className="py-3 pr-4">Date</th>
+                    <th className="py-3 pr-4">Status</th>
+                    {isFarmer && <th className="py-3 text-right">Actions</th>}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#eff4ec]">
+                  {filteredOrders.map((order) => {
+                    const badge = getOrderStatusMeta(order.status);
+                    const busy = updatingOrderId === order.id;
+                    const counterparty = isFarmer ? order.buyer?.name : order.farmer?.name;
+
+                    return (
+                      <tr key={order.id} className="hover:bg-[#fafcf9]">
+                        <td className="py-3.5 pr-4 font-semibold text-[#17281e]">
+                          {order.product ? (
+                            <Link
+                              to={`/products/${order.productId}`}
+                              className="hover:text-leaf hover:underline"
+                            >
+                              {order.product.name}
+                            </Link>
+                          ) : (
+                            'Produce item'
+                          )}
+                        </td>
+                        <td className="py-3.5 pr-4 text-[#556459]">
+                          {counterparty || (isFarmer ? 'Buyer' : 'Farmer')}
+                        </td>
+                        <td className="py-3.5 pr-4 text-[#556459]">
+                          {Number(order.quantity).toLocaleString('en-KE')} {order.product?.unit || 'unit'}
+                        </td>
+                        <td className="py-3.5 pr-4 font-display font-bold text-forest">
+                          {formatKes(order.totalPrice)}
+                        </td>
+                        <td className="py-3.5 pr-4 text-[#6d7d71]">
+                          {formatShortDate(order.createdAt)}
+                        </td>
+                        <td className="py-3.5 pr-4">
+                          <span
+                            className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${badge.className}`}
+                          >
+                            {badge.label}
+                          </span>
+                        </td>
+                        {isFarmer && (
+                          <td className="py-3.5 text-right">
+                            <div className="inline-flex items-center justify-end gap-1.5">
+                              {order.status === 'PENDING' && (
+                                <>
+                                  <button
+                                    type="button"
+                                    disabled={busy}
+                                    onClick={() => void handleOrderStatus(order.id, 'CONFIRMED')}
+                                    className="rounded-lg bg-forest px-2.5 py-1.5 text-[11px] font-bold text-white hover:bg-[#113020] disabled:opacity-50"
+                                  >
+                                    Confirm
+                                  </button>
+                                  <button
+                                    type="button"
+                                    disabled={busy}
+                                    onClick={() => void handleOrderStatus(order.id, 'CANCELLED')}
+                                    className="rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-[11px] font-bold text-rose-700 hover:bg-rose-100 disabled:opacity-50"
+                                  >
+                                    Cancel
+                                  </button>
+                                </>
+                              )}
+                              {order.status === 'CONFIRMED' && (
+                                <>
+                                  <button
+                                    type="button"
+                                    disabled={busy}
+                                    onClick={() => void handleOrderStatus(order.id, 'READY')}
+                                    className="rounded-lg bg-forest px-2.5 py-1.5 text-[11px] font-bold text-white hover:bg-[#113020] disabled:opacity-50"
+                                  >
+                                    Mark ready
+                                  </button>
+                                  <button
+                                    type="button"
+                                    disabled={busy}
+                                    onClick={() => void handleOrderStatus(order.id, 'CANCELLED')}
+                                    className="rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-[11px] font-bold text-rose-700 hover:bg-rose-100 disabled:opacity-50"
+                                  >
+                                    Cancel
+                                  </button>
+                                </>
+                              )}
+                              {order.status === 'READY' && (
+                                <button
+                                  type="button"
+                                  disabled={busy}
+                                  onClick={() => void handleOrderStatus(order.id, 'COMPLETED')}
+                                  className="rounded-lg bg-leaf px-2.5 py-1.5 text-[11px] font-bold text-white hover:bg-forest disabled:opacity-50"
+                                >
+                                  Complete
+                                </button>
+                              )}
+                              {(order.status === 'COMPLETED' || order.status === 'CANCELLED') && (
+                                <span className="text-[11px] text-[#8b998e]">No action</span>
+                              )}
+                            </div>
+                          </td>
+                        )}
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      </section>
+    </main>
+  );
 }

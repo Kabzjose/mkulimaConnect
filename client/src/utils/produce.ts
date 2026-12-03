@@ -1,4 +1,4 @@
-import type { Product } from '../types';
+import type { OrderStatus, Product } from '../types';
 
 export interface CategoryMeta {
   name: string;
@@ -87,4 +87,47 @@ export function getInitials(name?: string): string {
   const parts = name.trim().split(/\s+/);
   if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
   return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
+
+const ORDER_STATUS_META: Record<OrderStatus, { label: string; className: string }> = {
+  PENDING: {
+    label: 'Pending',
+    className: 'bg-amber-50 text-amber-800 border-amber-200',
+  },
+  CONFIRMED: {
+    label: 'Confirmed',
+    className: 'bg-sky-50 text-sky-800 border-sky-200',
+  },
+  READY: {
+    label: 'Ready for pickup',
+    className: 'bg-indigo-50 text-indigo-800 border-indigo-200',
+  },
+  COMPLETED: {
+    label: 'Completed',
+    className: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+  },
+  CANCELLED: {
+    label: 'Cancelled',
+    className: 'bg-rose-50 text-rose-700 border-rose-200',
+  },
+};
+
+/** Returns a human-friendly label and Tailwind badge classes for an order status. */
+export function getOrderStatusMeta(status: OrderStatus) {
+  return ORDER_STATUS_META[status] ?? {
+    label: status,
+    className: 'bg-stone-100 text-stone-700 border-stone-200',
+  };
+}
+
+/** Formats an ISO timestamp into a concise readable date. */
+export function formatShortDate(iso?: string): string {
+  if (!iso) return '—';
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return '—';
+  return date.toLocaleDateString('en-KE', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  });
 }
