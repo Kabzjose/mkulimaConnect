@@ -16,4 +16,3 @@ As the sole developer, I designed and implemented the MkulimaConnect application
 - Unit and end-to-end tests for critical application behaviour.
 - Documentation, deployment configuration and verification.
 
-Update this document if the actual division of work changes. Only claim work that you personally completed and verified.

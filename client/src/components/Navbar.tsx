@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
+import type { MouseEvent } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { LayoutDashboard, LogOut, Menu, Sprout, Store, TrendingUp, X } from 'lucide-react';
+import { House, LayoutDashboard, LogOut, Menu, Sprout, TrendingUp, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { getInitials } from '../utils/produce';
 
@@ -22,6 +23,13 @@ export default function Navbar() {
     navigate('/');
   };
 
+  const goToAbout = (event: MouseEvent<HTMLAnchorElement>) => {
+    event.preventDefault();
+    setMobileOpen(false);
+    if (location.pathname !== '/') navigate('/#about');
+    window.setTimeout(() => document.getElementById('about')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 0);
+  };
+
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
     `inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-semibold transition-colors ${
       isActive
@@ -37,22 +45,23 @@ export default function Navbar() {
     }`;
 
   return (
-    <header className="sticky top-0 z-30 border-b border-[#e8efe5] bg-white/95 backdrop-blur-md">
+    <header className="sticky top-0 z-30 border-b border-[#e8efe5] bg-white/95 backdrop-blur-md market-site-nav">
       <div className="mx-auto flex h-[72px] max-w-[1180px] items-center justify-between gap-4 px-[5%] lg:px-0">
         <Link to="/" className="flex items-center gap-2.5 font-display text-lg font-extrabold tracking-tight text-forest">
           <span className="grid h-9 w-9 place-items-center rounded-xl bg-[#e9f2e8] text-leaf">
             <Sprout className="h-5 w-5" />
           </span>
           <span>
-            Mkulima<span className="font-medium text-[#647868]">Connect</span>
+            Mkulima<span className="font-medium text-[#ff9d32]">Connect</span>
           </span>
         </Link>
 
         <nav className="hidden items-center gap-1 md:flex" aria-label="Primary navigation">
           <NavLink to="/" end className={navLinkClass}>
-            <Store className="h-4 w-4" />
-            Marketplace
+            <House className="h-4 w-4" />
+            Home
           </NavLink>
+          {!user && location.pathname === '/' && <a href="#about" onClick={goToAbout} className={navLinkClass({ isActive: false })}>About</a>}
           <NavLink to="/market-prices" className={navLinkClass}>
             <TrendingUp className="h-4 w-4" />
             Market prices
@@ -124,9 +133,10 @@ export default function Navbar() {
         <div className="border-t border-[#e8efe5] bg-white px-[5%] py-4 shadow-lg md:hidden">
           <nav className="flex flex-col gap-1" aria-label="Mobile navigation">
             <NavLink to="/" end className={mobileLinkClass}>
-              <Store className="h-4 w-4" />
-              Marketplace
+              <House className="h-4 w-4" />
+              Home
             </NavLink>
+            {!user && location.pathname === '/' && <a href="#about" onClick={goToAbout} className={mobileLinkClass({ isActive: false })}>About</a>}
             <NavLink to="/market-prices" className={mobileLinkClass}>
               <TrendingUp className="h-4 w-4" />
               Market prices
