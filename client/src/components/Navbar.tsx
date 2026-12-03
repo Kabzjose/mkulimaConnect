@@ -23,14 +23,14 @@ export default function Navbar() {
   };
 
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
-    `inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-[13px] font-semibold transition-colors ${
+    `inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-semibold transition-colors ${
       isActive
         ? 'bg-[#edf5ea] text-forest'
-        : 'text-[#5b6a5f] hover:bg-[#f5f8f3] hover:text-forest'
+        : 'text-[#526256] hover:bg-[#f5f8f3] hover:text-forest'
     }`;
 
   const mobileLinkClass = ({ isActive }: { isActive: boolean }) =>
-    `flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold transition-colors ${
+    `flex items-center gap-3 rounded-xl px-4 py-3 text-base font-semibold transition-colors ${
       isActive
         ? 'bg-[#edf5ea] text-forest'
         : 'text-[#3a4a3f] hover:bg-[#f5f8f3]'
@@ -70,13 +70,13 @@ export default function Navbar() {
             <>
               <Link
                 to="/dashboard"
-                className="flex items-center gap-2.5 rounded-full border border-[#e3ebe0] bg-[#f8faf6] py-1.5 pl-1.5 pr-3 transition-colors hover:border-[#c8d8c2]"
+                className="flex items-center gap-2.5 rounded-full border border-[#e3ebe0] bg-[#f8faf6] py-1.5 pl-1.5 pr-3.5 transition-colors hover:border-[#c8d8c2]"
               >
-                <span className="grid h-7 w-7 place-items-center rounded-full bg-forest font-display text-[11px] font-extrabold text-white">
+                <span className="grid h-8 w-8 place-items-center rounded-full bg-forest font-display text-xs font-extrabold text-white">
                   {getInitials(user.name)}
                 </span>
-                <span className="text-xs font-semibold text-[#1c2f23]">{user.name}</span>
-                <span className="rounded-full bg-[#e6f1e2] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-forest">
+                <span className="text-sm font-semibold text-[#1c2f23]">{user.name}</span>
+                <span className="rounded-full bg-[#e6f1e2] px-2.5 py-0.5 text-xs font-bold capitalize tracking-wide text-forest">
                   {user.role.toLowerCase()}
                 </span>
               </Link>
@@ -85,7 +85,7 @@ export default function Navbar() {
                 onClick={handleLogout}
                 title="Log out"
                 aria-label="Log out"
-                className="grid h-9 w-9 place-items-center rounded-xl border border-[#e3ebe0] bg-white text-[#5d6c61] transition-colors hover:border-[#d3c2be] hover:bg-[#fff4f2] hover:text-[#a63d2c]"
+                className="grid h-10 w-10 place-items-center rounded-xl border border-[#e3ebe0] bg-white text-[#5d6c61] transition-colors hover:border-[#d3c2be] hover:bg-[#fff4f2] hover:text-[#a63d2c]"
               >
                 <LogOut className="h-4 w-4" />
               </button>
@@ -94,13 +94,13 @@ export default function Navbar() {
             <>
               <Link
                 to="/login"
-                className="rounded-lg px-3.5 py-2 text-[13px] font-bold text-forest transition-colors hover:bg-[#f4f8f2]"
+                className="rounded-lg px-4 py-2 text-sm font-bold text-forest transition-colors hover:bg-[#f4f8f2]"
               >
                 Log in
               </Link>
               <Link
                 to="/register"
-                className="rounded-xl bg-forest px-4 py-2.5 text-[13px] font-bold text-white shadow-sm transition-colors hover:bg-[#113020]"
+                className="rounded-xl bg-forest px-5 py-2.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-[#113020]"
               >
                 Get started
               </Link>
@@ -147,8 +147,8 @@ export default function Navbar() {
                     {getInitials(user.name)}
                   </span>
                   <div>
-                    <p className="text-sm font-bold text-[#17281e]">{user.name}</p>
-                    <p className="text-[11px] font-semibold uppercase tracking-wider text-leaf">
+                    <p className="text-base font-bold text-[#17281e]">{user.name}</p>
+                    <p className="text-xs font-semibold uppercase tracking-wider text-leaf">
                       {user.role} {user.location ? `• ${user.location}` : ''}
                     </p>
                   </div>
@@ -156,7 +156,7 @@ export default function Navbar() {
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#e6d2ce] bg-[#fff6f4] px-3.5 py-2 text-xs font-bold text-[#a63d2c]"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#e6d2ce] bg-[#fff6f4] px-3.5 py-2 text-sm font-bold text-[#a63d2c]"
                 >
                   <LogOut className="h-3.5 w-3.5" />
                   Log out

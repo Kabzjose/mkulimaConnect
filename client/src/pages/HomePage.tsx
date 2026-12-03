@@ -160,7 +160,7 @@ export default function HomePage() {
       <section className="relative overflow-hidden bg-gradient-to-b from-[#f6f9f4] via-white to-white">
         <div className="mx-auto grid max-w-[1180px] grid-cols-1 items-center gap-12 px-[5%] py-12 lg:grid-cols-12 lg:gap-14 lg:px-0 lg:py-20">
           <div className="lg:col-span-6">
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#dce7d6] bg-white px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[1.4px] text-forest shadow-sm">
+            <div className="inline-flex items-center gap-2 rounded-full border border-[#dce7d6] bg-white px-4 py-1.5 text-xs font-bold uppercase tracking-[1.4px] text-forest shadow-sm">
               <span className="h-2 w-2 animate-pulse rounded-full bg-leaf" />
               Farm to market • Kenya
             </div>
@@ -170,14 +170,14 @@ export default function HomePage() {
               <span className="text-[#54884c]">a fair journey.</span>
             </h1>
 
-            <p className="mt-5 max-w-lg text-[15px] leading-relaxed text-[#5c6b60] sm:text-base">
+            <p className="mt-5 max-w-lg text-base leading-relaxed text-[#526256] sm:text-[17px]">
               Discover fresh produce straight from Kenyan growers. Transparent farmgate prices for buyers, wider market reach for farmers—without the middleman.
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-3.5">
               <a
                 href="#marketplace"
-                className="inline-flex items-center gap-2 rounded-xl bg-forest px-6 py-3.5 text-sm font-bold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-[#113020]"
+                className="inline-flex items-center gap-2 rounded-xl bg-forest px-6 py-3.5 text-[15px] font-bold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-[#113020]"
               >
                 Explore produce
                 <ArrowRight className="h-4 w-4" />
@@ -186,14 +186,14 @@ export default function HomePage() {
               {user ? (
                 <Link
                   to="/dashboard"
-                  className="inline-flex items-center gap-2 rounded-xl border border-[#cfdccc] bg-white px-6 py-3.5 text-sm font-bold text-forest transition-colors hover:border-forest hover:bg-[#f4f8f2]"
+                  className="inline-flex items-center gap-2 rounded-xl border border-[#cfdccc] bg-white px-6 py-3.5 text-[15px] font-bold text-forest transition-colors hover:border-forest hover:bg-[#f4f8f2]"
                 >
                   Open dashboard
                 </Link>
               ) : (
                 <Link
                   to="/register"
-                  className="inline-flex items-center gap-2 rounded-xl border border-[#cfdccc] bg-white px-6 py-3.5 text-sm font-bold text-forest transition-colors hover:border-forest hover:bg-[#f4f8f2]"
+                  className="inline-flex items-center gap-2 rounded-xl border border-[#cfdccc] bg-white px-6 py-3.5 text-[15px] font-bold text-forest transition-colors hover:border-forest hover:bg-[#f4f8f2]"
                 >
                   Start selling
                 </Link>
@@ -202,22 +202,22 @@ export default function HomePage() {
 
             <div className="mt-10 grid grid-cols-3 gap-4 border-t border-[#e7eee4] pt-6 sm:gap-8">
               <div>
-                <strong className="block font-display text-xl font-extrabold text-forest sm:text-2xl">
+                <strong className="block font-display text-2xl font-extrabold text-forest sm:text-[26px]">
                   {loading ? '—' : products.length}
                 </strong>
-                <span className="text-xs text-[#6f7f73]">Active listings</span>
+                <span className="text-sm text-[#5f6f63]">Active listings</span>
               </div>
               <div>
-                <strong className="block font-display text-xl font-extrabold text-forest sm:text-2xl">
+                <strong className="block font-display text-2xl font-extrabold text-forest sm:text-[26px]">
                   {loading ? '—' : Math.max(availableLocations.length, 1)}
                 </strong>
-                <span className="text-xs text-[#6f7f73]">Sourcing regions</span>
+                <span className="text-sm text-[#5f6f63]">Sourcing regions</span>
               </div>
               <div>
-                <strong className="block font-display text-xl font-extrabold text-forest sm:text-2xl">
+                <strong className="block font-display text-2xl font-extrabold text-forest sm:text-[26px]">
                   4
                 </strong>
-                <span className="text-xs text-[#6f7f73]">Produce categories</span>
+                <span className="text-sm text-[#5f6f63]">Produce categories</span>
               </div>
             </div>
           </div>
@@ -237,10 +237,10 @@ export default function HomePage() {
                     <Sprout className="h-5 w-5" />
                   </span>
                   <div>
-                    <p className="font-display text-xs font-extrabold text-forest">
+                    <p className="font-display text-sm font-extrabold text-forest">
                       Grown with care
                     </p>
-                    <p className="text-[11px] text-[#68786c]">
+                    <p className="text-xs text-[#5f6f63]">
                       Direct from local Kenyan farms
                     </p>
                   </div>
@@ -255,10 +255,10 @@ export default function HomePage() {
                       <TrendingUp className="h-4 w-4" />
                     </span>
                     <div>
-                      <p className="text-[10px] font-bold uppercase tracking-wider text-[#b7d6a5]">
+                      <p className="text-xs font-bold uppercase tracking-wider text-[#b7d6a5]">
                         {spotlightPrice.market}
                       </p>
-                      <p className="font-display text-xs font-extrabold text-white">
+                      <p className="font-display text-sm font-extrabold text-white">
                         {spotlightPrice.crop}: {formatKes(spotlightPrice.price)} / {spotlightPrice.unit}
                       </p>
                     </div>
@@ -266,7 +266,7 @@ export default function HomePage() {
                 ) : (
                   <div className="hidden items-center gap-2.5 rounded-2xl bg-[#173f2b]/90 px-4 py-3 text-white shadow-lg backdrop-blur-sm sm:flex">
                     <TrendingUp className="h-4 w-4 text-[#b7d6a5]" />
-                    <span className="text-xs font-semibold">0% middleman markup</span>
+                    <span className="text-sm font-semibold">0% middleman markup</span>
                   </div>
                 )}
               </div>
@@ -286,10 +286,10 @@ export default function HomePage() {
                   <Icon className="h-5 w-5" />
                 </span>
                 <div>
-                  <h2 className="font-display text-sm font-bold text-[#17281e]">
+                  <h2 className="font-display text-[15px] font-bold text-[#17281e]">
                     {pillar.title}
                   </h2>
-                  <p className="mt-0.5 text-xs leading-relaxed text-[#6b7a6f]">
+                  <p className="mt-0.5 text-sm leading-relaxed text-[#5c6b60]">
                     {pillar.description}
                   </p>
                 </div>
@@ -303,10 +303,10 @@ export default function HomePage() {
       <section className="mx-auto max-w-[1180px] px-[5%] pt-14 lg:px-0">
         <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
           <div>
-            <p className="text-[11px] font-extrabold uppercase tracking-[1.6px] text-[#5e7a63]">
+            <p className="text-xs font-extrabold uppercase tracking-[1.6px] text-[#5e7a63]">
               Browse by category
             </p>
-            <h2 className="mt-1 font-display text-2xl font-extrabold tracking-tight text-[#17281e]">
+            <h2 className="mt-1 font-display text-2xl font-extrabold tracking-tight text-[#17281e] sm:text-3xl">
               What are you sourcing today?
             </h2>
           </div>
@@ -314,14 +314,14 @@ export default function HomePage() {
             <button
               type="button"
               onClick={() => setCategory('')}
-              className="self-start text-xs font-bold text-leaf hover:underline sm:self-auto"
+              className="self-start text-sm font-bold text-leaf hover:underline sm:self-auto"
             >
               Show all categories
             </button>
           )}
         </div>
 
-        <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-5">
+        <div className="mt-5 grid grid-cols-2 gap-3.5 sm:grid-cols-5">
           <button
             type="button"
             onClick={() => setCategory('')}
@@ -332,17 +332,17 @@ export default function HomePage() {
             }`}
           >
             <span
-              className={`grid h-9 w-9 place-items-center rounded-xl ${
+              className={`grid h-10 w-10 place-items-center rounded-xl ${
                 category === '' ? 'bg-white/15 text-[#c7e6b3]' : 'bg-[#e8f2e4] text-leaf'
               }`}
             >
-              <Sprout className="h-4 w-4" />
+              <Sprout className="h-5 w-5" />
             </span>
             <div className="mt-4">
-              <p className="font-display text-sm font-extrabold">All produce</p>
+              <p className="font-display text-[15px] font-extrabold">All produce</p>
               <p
-                className={`mt-0.5 text-[11px] ${
-                  category === '' ? 'text-white/75' : 'text-[#6c7b70]'
+                className={`mt-0.5 text-xs ${
+                  category === '' ? 'text-white/80' : 'text-[#5f6f63]'
                 }`}
               >
                 Full farm catalog
@@ -367,7 +367,7 @@ export default function HomePage() {
                   <img
                     src={item.fallbackImage}
                     alt={item.name}
-                    className="h-9 w-9 rounded-xl object-cover ring-1 ring-black/5"
+                    className="h-10 w-10 rounded-xl object-cover ring-1 ring-black/5"
                   />
                   <ArrowRight
                     className={`h-4 w-4 transition-transform group-hover:translate-x-0.5 ${
@@ -376,10 +376,10 @@ export default function HomePage() {
                   />
                 </div>
                 <div className="mt-4">
-                  <p className="font-display text-sm font-extrabold">{item.name}</p>
+                  <p className="font-display text-[15px] font-extrabold">{item.name}</p>
                   <p
-                    className={`mt-0.5 line-clamp-1 text-[11px] ${
-                      active ? 'text-white/75' : 'text-[#6c7b70]'
+                    className={`mt-0.5 line-clamp-1 text-xs ${
+                      active ? 'text-white/80' : 'text-[#5f6f63]'
                     }`}
                   >
                     {item.tagline}
@@ -395,20 +395,20 @@ export default function HomePage() {
       <section className="mx-auto max-w-[1180px] px-[5%] py-14 lg:px-0 lg:py-16" id="marketplace">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
-            <p className="text-[11px] font-extrabold uppercase tracking-[1.6px] text-[#5e7a63]">
+            <p className="text-xs font-extrabold uppercase tracking-[1.6px] text-[#5e7a63]">
               The marketplace
             </p>
             <h2 className="mt-1 font-display text-3xl font-extrabold tracking-tight text-[#17281e]">
               Fresh from the farm
             </h2>
-            <p className="mt-1 text-sm text-[#6a7a6e]">
+            <p className="mt-1.5 text-base text-[#5c6b60]">
               Browse active harvests listed directly by verified local growers.
             </p>
           </div>
 
           <Link
             to="/market-prices"
-            className="inline-flex items-center gap-1.5 text-sm font-bold text-leaf hover:text-forest"
+            className="inline-flex items-center gap-1.5 text-[15px] font-bold text-leaf hover:text-forest"
           >
             View county market prices
             <ArrowRight className="h-4 w-4" />
@@ -416,8 +416,8 @@ export default function HomePage() {
         </div>
 
         {/* Filter & Sort Bar */}
-        <div className="mt-7 flex flex-col gap-3 rounded-2xl border border-[#e5ece2] bg-[#f8faf6] p-3 lg:flex-row lg:items-center">
-          <div className="flex h-11 flex-1 items-center gap-2.5 rounded-xl border border-[#dde5d9] bg-white px-3.5 focus-within:border-leaf">
+        <div className="mt-7 flex flex-col gap-3 rounded-2xl border border-[#e5ece2] bg-[#f8faf6] p-3.5 lg:flex-row lg:items-center">
+          <div className="flex h-12 flex-1 items-center gap-2.5 rounded-xl border border-[#dde5d9] bg-white px-4 focus-within:border-leaf">
             <Search className="h-4 w-4 shrink-0 text-[#728376]" />
             <input
               value={query}
@@ -425,7 +425,7 @@ export default function HomePage() {
               onKeyDown={(e) => e.key === 'Enter' && void loadProducts()}
               placeholder="Search tomatoes, maize, Murang’a..."
               aria-label="Search produce or location"
-              className="w-full min-w-0 bg-transparent text-sm text-[#1d2b22] outline-none placeholder:text-[#8c9a8e]"
+              className="w-full min-w-0 bg-transparent text-[15px] text-[#1d2b22] outline-none placeholder:text-[#849486]"
             />
             {query && (
               <button
@@ -443,7 +443,7 @@ export default function HomePage() {
             <button
               type="button"
               onClick={() => void loadProducts()}
-              className="shrink-0 rounded-lg bg-forest px-3.5 py-1.5 text-xs font-bold text-white transition-colors hover:bg-[#113020]"
+              className="shrink-0 rounded-lg bg-forest px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-[#113020]"
             >
               Search
             </button>
@@ -454,7 +454,7 @@ export default function HomePage() {
               value={category}
               onChange={(e) => setCategory(e.target.value)}
               aria-label="Filter by category"
-              className="h-11 rounded-xl border border-[#dde5d9] bg-white px-3.5 text-sm text-[#39483d] outline-none focus:border-leaf"
+              className="h-12 rounded-xl border border-[#dde5d9] bg-white px-3.5 text-sm font-medium text-[#39483d] outline-none focus:border-leaf"
             >
               <option value="">All categories</option>
               {PRODUCE_CATEGORIES.map((item) => (
@@ -468,7 +468,7 @@ export default function HomePage() {
               value={locationFilter}
               onChange={(e) => setLocationFilter(e.target.value)}
               aria-label="Filter by location"
-              className="h-11 rounded-xl border border-[#dde5d9] bg-white px-3.5 text-sm text-[#39483d] outline-none focus:border-leaf"
+              className="h-12 rounded-xl border border-[#dde5d9] bg-white px-3.5 text-sm font-medium text-[#39483d] outline-none focus:border-leaf"
             >
               <option value="">All locations</option>
               {availableLocations.map((loc) => (
@@ -482,7 +482,7 @@ export default function HomePage() {
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as SortOption)}
               aria-label="Sort listings"
-              className="h-11 rounded-xl border border-[#dde5d9] bg-white px-3.5 text-sm text-[#39483d] outline-none focus:border-leaf"
+              className="h-12 rounded-xl border border-[#dde5d9] bg-white px-3.5 text-sm font-medium text-[#39483d] outline-none focus:border-leaf"
             >
               <option value="newest">Sort: Newest</option>
               <option value="price-asc">Price: Low to high</option>
@@ -493,7 +493,7 @@ export default function HomePage() {
         </div>
 
         {/* Active Filter Summary */}
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-xs text-[#69796d]">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm text-[#5f6f63]">
           <span>
             {loading
               ? 'Loading fresh produce...'
@@ -528,13 +528,13 @@ export default function HomePage() {
               <h3 className="mt-4 font-display text-lg font-bold text-[#3f1c16]">
                 Could not load produce listings
               </h3>
-              <p className="mt-1.5 max-w-md text-sm text-[#7f534b]">{error}</p>
+              <p className="mt-1.5 max-w-md text-[15px] text-[#7f534b]">{error}</p>
               <button
                 type="button"
                 onClick={() => void loadProducts()}
-                className="mt-5 inline-flex items-center gap-2 rounded-xl bg-forest px-5 py-2.5 text-xs font-bold text-white transition-colors hover:bg-[#113020]"
+                className="mt-5 inline-flex items-center gap-2 rounded-xl bg-forest px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-[#113020]"
               >
-                <RefreshCw className="h-3.5 w-3.5" />
+                <RefreshCw className="h-4 w-4" />
                 Retry connection
               </button>
             </div>
@@ -549,12 +549,12 @@ export default function HomePage() {
               <span className="grid h-12 w-12 place-items-center rounded-2xl bg-[#e7f1e3] text-leaf">
                 <Sprout className="h-6 w-6" />
               </span>
-              <h3 className="mt-4 font-display text-lg font-bold text-[#17281e]">
+              <h3 className="mt-4 font-display text-xl font-bold text-[#17281e]">
                 {hasActiveFilters
                   ? 'No produce matches your current filters'
                   : 'No active listings available yet'}
               </h3>
-              <p className="mt-1.5 max-w-md text-sm text-[#6b7a6f]">
+              <p className="mt-1.5 max-w-md text-[15px] text-[#5c6b60]">
                 {hasActiveFilters
                   ? 'Try clearing your search terms or switching to another category or county.'
                   : 'No produce is listed right now. Check back soon or be the first farmer to post a harvest.'}
@@ -564,14 +564,14 @@ export default function HomePage() {
                   <button
                     type="button"
                     onClick={resetFilters}
-                    className="inline-flex items-center gap-2 rounded-xl bg-forest px-5 py-2.5 text-xs font-bold text-white transition-colors hover:bg-[#113020]"
+                    className="inline-flex items-center gap-2 rounded-xl bg-forest px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-[#113020]"
                   >
                     Clear all filters
                   </button>
                 )}
                 <Link
                   to={user?.role === 'FARMER' ? '/dashboard' : '/register'}
-                  className="inline-flex items-center gap-2 rounded-xl border border-[#cfdccc] bg-white px-5 py-2.5 text-xs font-bold text-forest transition-colors hover:bg-[#f2f7f0]"
+                  className="inline-flex items-center gap-2 rounded-xl border border-[#cfdccc] bg-white px-5 py-3 text-sm font-bold text-forest transition-colors hover:bg-[#f2f7f0]"
                 >
                   {user?.role === 'FARMER' ? 'List your harvest' : 'Become a seller'}
                 </Link>
@@ -587,16 +587,16 @@ export default function HomePage() {
           <div className="mx-auto max-w-[1180px] px-[5%] py-14 lg:px-0">
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
               <div>
-                <p className="text-[11px] font-extrabold uppercase tracking-[1.6px] text-[#5e7a63]">
+                <p className="text-xs font-extrabold uppercase tracking-[1.6px] text-[#5e7a63]">
                   Market pulse
                 </p>
-                <h2 className="mt-1 font-display text-2xl font-extrabold tracking-tight text-[#17281e]">
+                <h2 className="mt-1 font-display text-2xl font-extrabold tracking-tight text-[#17281e] sm:text-3xl">
                   Indicative county market prices
                 </h2>
               </div>
               <Link
                 to="/market-prices"
-                className="inline-flex items-center gap-1.5 text-sm font-bold text-leaf hover:text-forest"
+                className="inline-flex items-center gap-1.5 text-[15px] font-bold text-leaf hover:text-forest"
               >
                 Explore full price board
                 <ArrowRight className="h-4 w-4" />
@@ -613,19 +613,19 @@ export default function HomePage() {
                     <span className="font-display text-base font-extrabold text-[#17281e]">
                       {row.crop}
                     </span>
-                    <span className="rounded-full bg-[#edf4ea] px-2.5 py-0.5 text-[10px] font-bold text-forest">
+                    <span className="rounded-full bg-[#edf4ea] px-2.5 py-0.5 text-xs font-bold text-forest">
                       {row.county}
                     </span>
                   </div>
-                  <p className="mt-1 flex items-center gap-1 text-xs text-[#6d7d71]">
-                    <MapPin className="h-3.5 w-3.5 text-leaf" />
+                  <p className="mt-1.5 flex items-center gap-1.5 text-sm text-[#5c6b60]">
+                    <MapPin className="h-4 w-4 text-leaf" />
                     {row.market}
                   </p>
                   <div className="mt-4 flex items-baseline justify-between border-t border-[#eff4ec] pt-3">
                     <strong className="font-display text-lg font-extrabold text-forest">
                       {formatKes(row.price)}
                     </strong>
-                    <span className="text-xs text-[#748478]">per {row.unit}</span>
+                    <span className="text-sm text-[#66766a]">per {row.unit}</span>
                   </div>
                 </div>
               ))}
@@ -637,7 +637,7 @@ export default function HomePage() {
       {/* How It Works */}
       <section className="mx-auto max-w-[1180px] px-[5%] py-16 lg:px-0">
         <div className="max-w-xl">
-          <p className="text-[11px] font-extrabold uppercase tracking-[1.6px] text-[#5e7a63]">
+          <p className="text-xs font-extrabold uppercase tracking-[1.6px] text-[#5e7a63]">
             Simple workflow
           </p>
           <h2 className="mt-1 font-display text-3xl font-extrabold tracking-tight text-[#17281e]">
@@ -661,10 +661,10 @@ export default function HomePage() {
                     {item.step}
                   </span>
                 </div>
-                <h3 className="mt-5 font-display text-lg font-bold text-[#17281e]">
+                <h3 className="mt-5 font-display text-xl font-bold text-[#17281e]">
                   {item.title}
                 </h3>
-                <p className="mt-2 text-sm leading-relaxed text-[#647368]">
+                <p className="mt-2 text-[15px] leading-relaxed text-[#5c6b60]">
                   {item.description}
                 </p>
               </div>
@@ -679,28 +679,28 @@ export default function HomePage() {
           <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-[#387f4f]/30 blur-3xl" />
           <div className="relative flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-center">
             <div className="max-w-xl">
-              <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-[11px] font-bold uppercase tracking-[1.4px] text-[#c7e5b3]">
-                <Sprout className="h-3.5 w-3.5" />
+              <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 text-xs font-bold uppercase tracking-[1.4px] text-[#c7e5b3]">
+                <Sprout className="h-4 w-4" />
                 Grow your market
               </div>
               <h2 className="mt-4 font-display text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
                 Your harvest deserves a wider audience.
               </h2>
-              <p className="mt-3 text-sm leading-relaxed text-[#cde0cb] sm:text-base">
+              <p className="mt-3 text-base leading-relaxed text-[#cde0cb]">
                 List available stock in minutes, connect directly with buyers, and confirm incoming orders from one clean workspace.
               </p>
 
-              <div className="mt-6 flex flex-wrap gap-3 text-xs font-medium text-[#dcebd9]">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5">
-                  <CheckCircle2 className="h-3.5 w-3.5 text-[#a9d68e]" />
+              <div className="mt-6 flex flex-wrap gap-3 text-sm font-medium text-[#dcebd9]">
+                <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5">
+                  <CheckCircle2 className="h-4 w-4 text-[#a9d68e]" />
                   Direct buyer orders
                 </span>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5">
-                  <CheckCircle2 className="h-3.5 w-3.5 text-[#a9d68e]" />
+                <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5">
+                  <CheckCircle2 className="h-4 w-4 text-[#a9d68e]" />
                   County price benchmarks
                 </span>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5">
-                  <CheckCircle2 className="h-3.5 w-3.5 text-[#a9d68e]" />
+                <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5">
+                  <CheckCircle2 className="h-4 w-4 text-[#a9d68e]" />
                   Real-time order tracking
                 </span>
               </div>
@@ -709,7 +709,7 @@ export default function HomePage() {
             <div className="flex shrink-0 flex-wrap gap-3">
               <Link
                 to={user?.role === 'FARMER' ? '/dashboard' : '/register'}
-                className="inline-flex items-center gap-2 rounded-xl bg-white px-6 py-3.5 text-sm font-extrabold text-forest shadow-sm transition-transform hover:-translate-y-0.5 hover:bg-[#f2f8ef]"
+                className="inline-flex items-center gap-2 rounded-xl bg-white px-6 py-3.5 text-[15px] font-extrabold text-forest shadow-sm transition-transform hover:-translate-y-0.5 hover:bg-[#f2f8ef]"
               >
                 {user?.role === 'FARMER' ? 'Go to farmer dashboard' : 'Join as a farmer'}
                 <ArrowRight className="h-4 w-4" />

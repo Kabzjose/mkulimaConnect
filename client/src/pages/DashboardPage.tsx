@@ -229,22 +229,22 @@ export default function DashboardPage() {
           <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-[#e7f1e3] text-forest">
             <Sprout className="h-6 w-6" />
           </span>
-          <h1 className="mt-4 font-display text-2xl font-extrabold text-forest">
+          <h1 className="mt-4 font-display text-2xl font-extrabold text-forest sm:text-3xl">
             Sign in to view your workspace
           </h1>
-          <p className="mt-2 text-sm text-[#66766a]">
+          <p className="mt-2 text-base text-[#5c6b60]">
             Access your orders, analytics, and farm produce listings once signed in.
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Link
               to="/login"
-              className="rounded-xl bg-forest px-5 py-3 text-sm font-bold text-white hover:bg-[#113020]"
+              className="rounded-xl bg-forest px-5 py-3 text-[15px] font-bold text-white hover:bg-[#113020]"
             >
               Log in
             </Link>
             <Link
               to="/register"
-              className="rounded-xl border border-[#cfdccc] bg-white px-5 py-3 text-sm font-bold text-forest hover:bg-[#f2f7f0]"
+              className="rounded-xl border border-[#cfdccc] bg-white px-5 py-3 text-[15px] font-bold text-forest hover:bg-[#f2f7f0]"
             >
               Create account
             </Link>
@@ -259,13 +259,13 @@ export default function DashboardPage() {
       {/* Header */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <p className="text-[11px] font-extrabold uppercase tracking-[1.6px] text-[#5e7a63]">
+          <p className="text-xs font-extrabold uppercase tracking-[1.6px] text-[#5e7a63]">
             {isFarmer ? 'Farmer workspace' : 'Buyer workspace'}
           </p>
-          <h1 className="mt-1 font-display text-3xl font-extrabold tracking-tight text-[#152d1f]">
+          <h1 className="mt-1 font-display text-3xl font-extrabold tracking-tight text-[#152d1f] sm:text-4xl">
             Good day, {user.name.split(' ')[0]}.
           </h1>
-          <p className="mt-1 text-sm text-[#66766a]">
+          <p className="mt-1.5 text-base text-[#5c6b60]">
             {isFarmer
               ? 'Monitor sales performance, manage produce stock, and fulfill buyer orders.'
               : 'Track your active produce orders and review your marketplace spending.'}
@@ -276,9 +276,9 @@ export default function DashboardPage() {
           <button
             type="button"
             onClick={() => void loadDashboard()}
-            className="inline-flex items-center gap-2 rounded-xl border border-[#d6e1d2] bg-white px-4 py-2.5 text-xs font-bold text-forest transition-colors hover:bg-[#f4f8f2]"
+            className="inline-flex items-center gap-2 rounded-xl border border-[#d6e1d2] bg-white px-4 py-2.5 text-sm font-bold text-forest transition-colors hover:bg-[#f4f8f2]"
           >
-            <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
             Refresh
           </button>
 
@@ -286,7 +286,7 @@ export default function DashboardPage() {
             <button
               type="button"
               onClick={() => setShowCreateForm((open) => !open)}
-              className="inline-flex items-center gap-2 rounded-xl bg-forest px-5 py-2.5 text-xs font-bold text-white shadow-sm transition-colors hover:bg-[#113020]"
+              className="inline-flex items-center gap-2 rounded-xl bg-forest px-5 py-2.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-[#113020]"
             >
               <Plus className="h-4 w-4" />
               {showCreateForm ? 'Hide listing form' : 'Add produce listing'}
@@ -294,7 +294,7 @@ export default function DashboardPage() {
           ) : (
             <Link
               to="/"
-              className="inline-flex items-center gap-2 rounded-xl bg-forest px-5 py-2.5 text-xs font-bold text-white shadow-sm transition-colors hover:bg-[#113020]"
+              className="inline-flex items-center gap-2 rounded-xl bg-forest px-5 py-2.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-[#113020]"
             >
               <ShoppingBag className="h-4 w-4" />
               Browse marketplace
@@ -304,12 +304,12 @@ export default function DashboardPage() {
       </div>
 
       {loadError && (
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#f2d6cf] bg-[#fff6f4] px-5 py-4 text-sm text-[#9c3625]">
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#f2d6cf] bg-[#fff6f4] px-5 py-4 text-[15px] text-[#9c3625]">
           <span>{loadError}</span>
           <button
             type="button"
             onClick={() => void loadDashboard()}
-            className="rounded-lg bg-[#9c3625] px-3.5 py-1.5 text-xs font-bold text-white"
+            className="rounded-lg bg-[#9c3625] px-4 py-2 text-sm font-bold text-white"
           >
             Retry
           </button>
@@ -320,7 +320,7 @@ export default function DashboardPage() {
       <section className="mt-7 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="rounded-2xl border border-[#e4ebe1] bg-white p-5 shadow-sm">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-[#6c7c70]">
+            <span className="text-sm font-semibold text-[#5f6f63]">
               {isFarmer ? 'Total listings' : 'Orders placed'}
             </span>
             <span className="grid h-9 w-9 place-items-center rounded-xl bg-[#eaf4e6] text-leaf">
@@ -330,7 +330,7 @@ export default function DashboardPage() {
           <strong className="mt-3 block font-display text-2xl font-extrabold text-forest">
             {loading ? '—' : isFarmer ? (metrics?.products ?? myProducts.length) : (metrics?.orders ?? orders.length)}
           </strong>
-          <p className="mt-1 text-[11px] text-[#78877c]">
+          <p className="mt-1 text-xs text-[#66766a]">
             {isFarmer
               ? `${myProducts.filter((p) => p.status === 'ACTIVE').length} active in catalog`
               : `${completedOrderCount} completed deliveries`}
@@ -339,7 +339,7 @@ export default function DashboardPage() {
 
         <div className="rounded-2xl border border-[#e4ebe1] bg-white p-5 shadow-sm">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-[#6c7c70]">
+            <span className="text-sm font-semibold text-[#5f6f63]">
               {isFarmer ? 'Orders received' : 'Active orders'}
             </span>
             <span className="grid h-9 w-9 place-items-center rounded-xl bg-[#eaf4e6] text-leaf">
@@ -349,14 +349,14 @@ export default function DashboardPage() {
           <strong className="mt-3 block font-display text-2xl font-extrabold text-forest">
             {loading ? '—' : isFarmer ? (metrics?.orders ?? orders.length) : activeOrderCount}
           </strong>
-          <p className="mt-1 text-[11px] text-[#78877c]">
+          <p className="mt-1 text-xs text-[#66766a]">
             {isFarmer ? 'Across all produce listings' : 'Pending, confirmed, or ready'}
           </p>
         </div>
 
         <div className="rounded-2xl border border-[#e4ebe1] bg-white p-5 shadow-sm">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-[#6c7c70]">
+            <span className="text-sm font-semibold text-[#5f6f63]">
               {isFarmer ? 'Pending fulfillment' : 'Completed orders'}
             </span>
             <span className="grid h-9 w-9 place-items-center rounded-xl bg-amber-50 text-amber-700">
@@ -366,14 +366,14 @@ export default function DashboardPage() {
           <strong className="mt-3 block font-display text-2xl font-extrabold text-forest">
             {loading ? '—' : isFarmer ? activeOrderCount : completedOrderCount}
           </strong>
-          <p className="mt-1 text-[11px] text-[#78877c]">
+          <p className="mt-1 text-xs text-[#66766a]">
             {isFarmer ? 'Orders awaiting next action' : 'Ready for farmer review'}
           </p>
         </div>
 
         <div className="rounded-2xl border border-[#e4ebe1] bg-forest p-5 text-white shadow-sm">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-[#cde0cb]">
+            <span className="text-sm font-semibold text-[#cde0cb]">
               {isFarmer ? 'Completed sales' : 'Total spend'}
             </span>
             <span className="grid h-9 w-9 place-items-center rounded-xl bg-white/15 text-[#c7e6b3]">
@@ -385,7 +385,7 @@ export default function DashboardPage() {
               ? '—'
               : formatKes(metrics?.completedSalesKes ?? metrics?.totalSpendKes ?? 0)}
           </strong>
-          <p className="mt-1 text-[11px] text-[#bfd6bd]">
+          <p className="mt-1 text-xs text-[#bfd6bd]">
             {isFarmer ? 'Revenue from completed orders' : 'Excludes cancelled orders'}
           </p>
         </div>
@@ -396,10 +396,10 @@ export default function DashboardPage() {
         <div className="rounded-2xl border border-[#e4ebe1] bg-white p-6 shadow-sm lg:col-span-8">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="font-display text-base font-extrabold text-[#17281e]">
+              <h2 className="font-display text-lg font-extrabold text-[#17281e]">
                 {isFarmer ? 'Order revenue trend' : 'Order spend trend'}
               </h2>
-              <p className="text-xs text-[#6f7e73]">
+              <p className="text-sm text-[#5f6f63]">
                 Daily non-cancelled order value across your recent activity
               </p>
             </div>
@@ -408,8 +408,8 @@ export default function DashboardPage() {
           <div className="mt-5 h-60 w-full">
             {trendData.length === 0 ? (
               <div className="flex h-full flex-col items-center justify-center rounded-xl border border-dashed border-[#dce5d8] bg-[#f9fbf8] px-4 text-center">
-                <p className="text-sm font-semibold text-[#3a4b3f]">No order trend data yet</p>
-                <p className="mt-1 text-xs text-[#738277]">
+                <p className="text-base font-semibold text-[#3a4b3f]">No order trend data yet</p>
+                <p className="mt-1 text-sm text-[#5f6f63]">
                   Your chart will populate automatically as orders are placed.
                 </p>
               </div>
@@ -423,9 +423,9 @@ export default function DashboardPage() {
                     </linearGradient>
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" stroke="#edf2ea" vertical={false} />
-                  <XAxis dataKey="day" tick={{ fontSize: 11, fill: '#6c7b70' }} axisLine={false} tickLine={false} />
+                  <XAxis dataKey="day" tick={{ fontSize: 12, fill: '#6c7b70' }} axisLine={false} tickLine={false} />
                   <YAxis
-                    tick={{ fontSize: 11, fill: '#6c7b70' }}
+                    tick={{ fontSize: 12, fill: '#6c7b70' }}
                     axisLine={false}
                     tickLine={false}
                     tickFormatter={(val) => `${Number(val).toLocaleString('en-KE')}`}
@@ -435,7 +435,7 @@ export default function DashboardPage() {
                     contentStyle={{
                       borderRadius: '12px',
                       border: '1px solid #dce6d7',
-                      fontSize: '12px',
+                      fontSize: '13px',
                     }}
                   />
                   <Area
@@ -452,15 +452,15 @@ export default function DashboardPage() {
         </div>
 
         <div className="rounded-2xl border border-[#e4ebe1] bg-white p-6 shadow-sm lg:col-span-4">
-          <h2 className="font-display text-base font-extrabold text-[#17281e]">
+          <h2 className="font-display text-lg font-extrabold text-[#17281e]">
             Orders by status
           </h2>
-          <p className="text-xs text-[#6f7e73]">Current fulfillment distribution</p>
+          <p className="text-sm text-[#5f6f63]">Current fulfillment distribution</p>
 
           {statusBreakdown.length === 0 ? (
             <div className="mt-5 flex h-60 flex-col items-center justify-center rounded-xl border border-dashed border-[#dce5d8] bg-[#f9fbf8] px-4 text-center">
-              <p className="text-sm font-semibold text-[#3a4b3f]">No orders yet</p>
-              <p className="mt-1 text-xs text-[#738277]">
+              <p className="text-base font-semibold text-[#3a4b3f]">No orders yet</p>
+              <p className="mt-1 text-sm text-[#5f6f63]">
                 Status counts appear once you have active or past orders.
               </p>
             </div>
@@ -485,7 +485,7 @@ export default function DashboardPage() {
                       contentStyle={{
                         borderRadius: '12px',
                         border: '1px solid #dce6d7',
-                        fontSize: '12px',
+                        fontSize: '13px',
                       }}
                     />
                   </PieChart>
@@ -495,7 +495,7 @@ export default function DashboardPage() {
                 {statusBreakdown.map((item) => (
                   <div
                     key={item.status}
-                    className="flex items-center justify-between rounded-lg bg-[#f8faf6] px-2.5 py-1.5 text-xs"
+                    className="flex items-center justify-between rounded-lg bg-[#f8faf6] px-2.5 py-2 text-xs"
                   >
                     <span className="flex items-center gap-1.5 font-medium text-[#3b4b40]">
                       <span
@@ -521,44 +521,44 @@ export default function DashboardPage() {
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="font-display text-lg font-extrabold text-[#17281e]">
+              <h2 className="font-display text-xl font-extrabold text-[#17281e]">
                 Publish a new produce listing
               </h2>
-              <p className="text-xs text-[#67766b]">
+              <p className="text-sm text-[#5f6f63]">
                 Add harvest details, pricing, and an optional photo URL for buyers.
               </p>
             </div>
           </div>
 
           <form onSubmit={handleCreateListing} className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <label className="block text-xs font-bold text-[#4e5d52]">
+            <label className="block text-sm font-bold text-[#3f4f43]">
               Produce name
               <input
                 required
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
                 placeholder="e.g. Fresh Roma Tomatoes"
-                className="mt-1.5 h-11 w-full rounded-xl border border-[#d9e2d6] bg-white px-3.5 text-sm font-normal text-[#17281e] outline-none focus:border-leaf"
+                className="mt-1.5 h-12 w-full rounded-xl border border-[#d9e2d6] bg-white px-3.5 text-[15px] font-normal text-[#17281e] outline-none focus:border-leaf"
               />
             </label>
 
-            <label className="block text-xs font-bold text-[#4e5d52]">
+            <label className="block text-sm font-bold text-[#3f4f43]">
               Farm / pickup location
               <input
                 required
                 value={form.location}
                 onChange={(e) => setForm({ ...form, location: e.target.value })}
                 placeholder="e.g. Kangema, Murang’a"
-                className="mt-1.5 h-11 w-full rounded-xl border border-[#d9e2d6] bg-white px-3.5 text-sm font-normal text-[#17281e] outline-none focus:border-leaf"
+                className="mt-1.5 h-12 w-full rounded-xl border border-[#d9e2d6] bg-white px-3.5 text-[15px] font-normal text-[#17281e] outline-none focus:border-leaf"
               />
             </label>
 
-            <label className="block text-xs font-bold text-[#4e5d52]">
+            <label className="block text-sm font-bold text-[#3f4f43]">
               Category
               <select
                 value={form.category}
                 onChange={(e) => setForm({ ...form, category: e.target.value })}
-                className="mt-1.5 h-11 w-full rounded-xl border border-[#d9e2d6] bg-white px-3.5 text-sm font-normal text-[#17281e] outline-none focus:border-leaf"
+                className="mt-1.5 h-12 w-full rounded-xl border border-[#d9e2d6] bg-white px-3.5 text-[15px] font-normal text-[#17281e] outline-none focus:border-leaf"
               >
                 {PRODUCE_CATEGORIES.map((cat) => (
                   <option key={cat.name} value={cat.name}>
@@ -569,7 +569,7 @@ export default function DashboardPage() {
             </label>
 
             <div className="grid grid-cols-2 gap-3">
-              <label className="block text-xs font-bold text-[#4e5d52]">
+              <label className="block text-sm font-bold text-[#3f4f43]">
                 Price per unit (KSh)
                 <input
                   required
@@ -579,11 +579,11 @@ export default function DashboardPage() {
                   value={form.price}
                   onChange={(e) => setForm({ ...form, price: e.target.value })}
                   placeholder="85"
-                  className="mt-1.5 h-11 w-full rounded-xl border border-[#d9e2d6] bg-white px-3.5 text-sm font-normal text-[#17281e] outline-none focus:border-leaf"
+                  className="mt-1.5 h-12 w-full rounded-xl border border-[#d9e2d6] bg-white px-3.5 text-[15px] font-normal text-[#17281e] outline-none focus:border-leaf"
                 />
               </label>
 
-              <label className="block text-xs font-bold text-[#4e5d52]">
+              <label className="block text-sm font-bold text-[#3f4f43]">
                 Available stock
                 <div className="mt-1.5 flex gap-2">
                   <input
@@ -594,13 +594,13 @@ export default function DashboardPage() {
                     value={form.quantity}
                     onChange={(e) => setForm({ ...form, quantity: e.target.value })}
                     placeholder="120"
-                    className="h-11 w-full rounded-xl border border-[#d9e2d6] bg-white px-3 text-sm font-normal text-[#17281e] outline-none focus:border-leaf"
+                    className="h-12 w-full rounded-xl border border-[#d9e2d6] bg-white px-3 text-[15px] font-normal text-[#17281e] outline-none focus:border-leaf"
                   />
                   <select
                     value={form.unit}
                     onChange={(e) => setForm({ ...form, unit: e.target.value })}
                     aria-label="Unit"
-                    className="h-11 rounded-xl border border-[#d9e2d6] bg-white px-2.5 text-sm font-normal text-[#17281e] outline-none focus:border-leaf"
+                    className="h-12 rounded-xl border border-[#d9e2d6] bg-white px-2.5 text-[15px] font-normal text-[#17281e] outline-none focus:border-leaf"
                   >
                     <option>kg</option>
                     <option>bag</option>
@@ -612,17 +612,17 @@ export default function DashboardPage() {
             </div>
 
             <div className="sm:col-span-2">
-              <label className="block text-xs font-bold text-[#4e5d52]">
+              <label className="block text-sm font-bold text-[#3f4f43]">
                 Photo URL (optional)
                 <div className="mt-1.5 flex items-center gap-3">
-                  <div className="flex h-11 flex-1 items-center gap-2 rounded-xl border border-[#d9e2d6] bg-white px-3.5 focus-within:border-leaf">
+                  <div className="flex h-12 flex-1 items-center gap-2 rounded-xl border border-[#d9e2d6] bg-white px-3.5 focus-within:border-leaf">
                     <ImageIcon className="h-4 w-4 shrink-0 text-[#79887d]" />
                     <input
                       type="url"
                       value={form.imageUrl}
                       onChange={(e) => setForm({ ...form, imageUrl: e.target.value })}
                       placeholder="https://... (leave blank for automatic category photo)"
-                      className="w-full bg-transparent text-sm font-normal text-[#17281e] outline-none"
+                      className="w-full bg-transparent text-[15px] font-normal text-[#17281e] outline-none"
                     />
                   </div>
                   <img
@@ -631,20 +631,20 @@ export default function DashboardPage() {
                     onError={(e) => {
                       e.currentTarget.src = getCategoryFallbackImage(form.category);
                     }}
-                    className="h-11 w-14 shrink-0 rounded-xl border border-[#d9e2d6] object-cover"
+                    className="h-12 w-16 shrink-0 rounded-xl border border-[#d9e2d6] object-cover"
                   />
                 </div>
               </label>
             </div>
 
-            <label className="block text-xs font-bold text-[#4e5d52] sm:col-span-2">
+            <label className="block text-sm font-bold text-[#3f4f43] sm:col-span-2">
               Description
               <textarea
                 rows={3}
                 value={form.description}
                 onChange={(e) => setForm({ ...form, description: e.target.value })}
                 placeholder="Describe harvest freshness, grading, or pickup instructions..."
-                className="mt-1.5 w-full rounded-xl border border-[#d9e2d6] bg-white p-3.5 text-sm font-normal text-[#17281e] outline-none focus:border-leaf"
+                className="mt-1.5 w-full rounded-xl border border-[#d9e2d6] bg-white p-3.5 text-[15px] font-normal text-[#17281e] outline-none focus:border-leaf"
               />
             </label>
 
@@ -652,7 +652,7 @@ export default function DashboardPage() {
               <button
                 type="submit"
                 disabled={createBusy}
-                className="inline-flex items-center gap-2 rounded-xl bg-forest px-6 py-3 text-xs font-bold text-white transition-colors hover:bg-[#113020] disabled:opacity-60"
+                className="inline-flex items-center gap-2 rounded-xl bg-forest px-6 py-3 text-sm font-bold text-white transition-colors hover:bg-[#113020] disabled:opacity-60"
               >
                 <Plus className="h-4 w-4" />
                 {createBusy ? 'Publishing…' : 'Publish listing'}
@@ -660,7 +660,7 @@ export default function DashboardPage() {
               <button
                 type="button"
                 onClick={() => setShowCreateForm(false)}
-                className="rounded-xl border border-[#cfdccc] bg-white px-4 py-3 text-xs font-bold text-[#4d5c51] hover:bg-[#f2f6f0]"
+                className="rounded-xl border border-[#cfdccc] bg-white px-5 py-3 text-sm font-bold text-[#4d5c51] hover:bg-[#f2f6f0]"
               >
                 Cancel
               </button>
@@ -669,7 +669,7 @@ export default function DashboardPage() {
 
           {formNotice && (
             <div
-              className={`mt-4 rounded-xl px-4 py-3 text-xs font-semibold ${
+              className={`mt-4 rounded-xl px-4 py-3 text-sm font-semibold ${
                 formNotice.type === 'success'
                   ? 'bg-emerald-50 text-emerald-900'
                   : 'bg-rose-50 text-rose-800'
@@ -689,7 +689,7 @@ export default function DashboardPage() {
               <h2 className="font-display text-lg font-extrabold text-[#17281e]">
                 Your produce listings
               </h2>
-              <p className="text-xs text-[#6f7e73]">
+              <p className="text-sm text-[#5f6f63]">
                 Live inventory and pricing published from your farm account
               </p>
             </div>
@@ -697,9 +697,9 @@ export default function DashboardPage() {
               <button
                 type="button"
                 onClick={() => setShowCreateForm(true)}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#edf4ea] px-3.5 py-2 text-xs font-bold text-forest hover:bg-[#dfebd9]"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#edf4ea] px-4 py-2.5 text-sm font-bold text-forest hover:bg-[#dfebd9]"
               >
-                <Plus className="h-3.5 w-3.5" />
+                <Plus className="h-4 w-4" />
                 New listing
               </button>
             )}
@@ -713,10 +713,10 @@ export default function DashboardPage() {
             </div>
           ) : myProducts.length === 0 ? (
             <div className="mt-5 rounded-xl border border-dashed border-[#dce5d8] bg-[#f9fbf8] p-8 text-center">
-              <p className="font-display text-sm font-bold text-[#1f3326]">
+              <p className="font-display text-base font-bold text-[#1f3326]">
                 You haven’t published any produce yet
               </p>
-              <p className="mt-1 text-xs text-[#6e7e72]">
+              <p className="mt-1.5 text-sm text-[#5f6f63]">
                 Click “Add produce listing” to reach buyers directly.
               </p>
             </div>
@@ -727,7 +727,7 @@ export default function DashboardPage() {
                 return (
                   <div
                     key={item.id}
-                    className="flex items-center gap-3.5 rounded-2xl border border-[#e6ede3] bg-[#fbfcfa] p-3.5 transition-colors hover:border-[#c9d9c4]"
+                    className="flex items-center gap-3.5 rounded-2xl border border-[#e6ede3] bg-[#fbfcfa] p-4 transition-colors hover:border-[#c9d9c4]"
                   >
                     <img
                       src={getProductImage(item)}
@@ -739,11 +739,11 @@ export default function DashboardPage() {
                     />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="truncate font-display text-sm font-extrabold text-[#17281e]">
+                        <span className="truncate font-display text-[15px] font-extrabold text-[#17281e]">
                           {item.name}
                         </span>
                         <span
-                          className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                          className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-bold ${
                             soldOut
                               ? 'bg-stone-200 text-stone-700'
                               : 'bg-emerald-100 text-emerald-800'
@@ -752,10 +752,10 @@ export default function DashboardPage() {
                           {soldOut ? 'Sold out' : 'Active'}
                         </span>
                       </div>
-                      <p className="mt-0.5 text-xs font-bold text-forest">
+                      <p className="mt-0.5 text-sm font-bold text-forest">
                         {formatKes(item.price)} / {item.unit}
                       </p>
-                      <div className="mt-1 flex items-center justify-between text-[11px] text-[#6b7b6f]">
+                      <div className="mt-1 flex items-center justify-between text-xs text-[#5f6f63]">
                         <span>
                           {Number(item.quantity).toLocaleString('en-KE')} {item.unit} left
                         </span>
@@ -764,7 +764,7 @@ export default function DashboardPage() {
                           className="inline-flex items-center gap-1 font-bold text-leaf hover:underline"
                         >
                           View
-                          <ExternalLink className="h-3 w-3" />
+                          <ExternalLink className="h-3.5 w-3.5" />
                         </Link>
                       </div>
                     </div>
@@ -783,12 +783,12 @@ export default function DashboardPage() {
             <h2 className="font-display text-lg font-extrabold text-[#17281e]">
               {isFarmer ? 'Incoming buyer orders' : 'Your produce orders'}
             </h2>
-            <p className="text-xs text-[#6f7e73]">
+            <p className="text-sm text-[#5f6f63]">
               Filter by status and track every step from order placement to completion
             </p>
           </div>
 
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap gap-2">
             {STATUS_TABS.map((tab) => {
               const active = statusFilter === tab.key;
               return (
@@ -796,7 +796,7 @@ export default function DashboardPage() {
                   key={tab.key}
                   type="button"
                   onClick={() => setStatusFilter(tab.key)}
-                  className={`rounded-full px-3 py-1.5 text-xs font-bold transition-colors ${
+                  className={`rounded-full px-3.5 py-1.5 text-sm font-bold transition-colors ${
                     active
                       ? 'bg-forest text-white'
                       : 'bg-[#f4f7f2] text-[#5c6c60] hover:bg-[#e8f0e4]'
@@ -818,12 +818,12 @@ export default function DashboardPage() {
             </div>
           ) : filteredOrders.length === 0 ? (
             <div className="rounded-xl border border-dashed border-[#dce5d8] bg-[#f9fbf8] p-10 text-center">
-              <p className="font-display text-sm font-bold text-[#1f3326]">
+              <p className="font-display text-base font-bold text-[#1f3326]">
                 {statusFilter === 'ALL'
                   ? 'No orders yet'
                   : `No ${statusFilter.toLowerCase()} orders`}
               </p>
-              <p className="mt-1 text-xs text-[#6e7e72]">
+              <p className="mt-1.5 text-sm text-[#5f6f63]">
                 {isFarmer
                   ? 'Orders placed on your produce listings will appear here.'
                   : 'Browse the marketplace to place your first direct farm order.'}
@@ -831,7 +831,7 @@ export default function DashboardPage() {
               {!isFarmer && statusFilter === 'ALL' && (
                 <Link
                   to="/"
-                  className="mt-4 inline-flex items-center gap-2 rounded-xl bg-forest px-4 py-2 text-xs font-bold text-white"
+                  className="mt-4 inline-flex items-center gap-2 rounded-xl bg-forest px-5 py-2.5 text-sm font-bold text-white"
                 >
                   Explore marketplace
                 </Link>
@@ -839,16 +839,16 @@ export default function DashboardPage() {
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[640px] border-collapse text-left text-xs">
+              <table className="w-full min-w-[680px] border-collapse text-left text-sm">
                 <thead>
-                  <tr className="border-b border-[#e8efe5] text-[11px] font-bold uppercase tracking-wider text-[#6e7e72]">
-                    <th className="py-3 pr-4">Produce</th>
-                    <th className="py-3 pr-4">{isFarmer ? 'Buyer' : 'Farmer'}</th>
-                    <th className="py-3 pr-4">Quantity</th>
-                    <th className="py-3 pr-4">Total</th>
-                    <th className="py-3 pr-4">Date</th>
-                    <th className="py-3 pr-4">Status</th>
-                    {isFarmer && <th className="py-3 text-right">Actions</th>}
+                  <tr className="border-b border-[#e8efe5] text-xs font-bold uppercase tracking-wider text-[#5f6f63]">
+                    <th className="py-3.5 pr-4">Produce</th>
+                    <th className="py-3.5 pr-4">{isFarmer ? 'Buyer' : 'Farmer'}</th>
+                    <th className="py-3.5 pr-4">Quantity</th>
+                    <th className="py-3.5 pr-4">Total</th>
+                    <th className="py-3.5 pr-4">Date</th>
+                    <th className="py-3.5 pr-4">Status</th>
+                    {isFarmer && <th className="py-3.5 text-right">Actions</th>}
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#eff4ec]">
@@ -859,7 +859,7 @@ export default function DashboardPage() {
 
                     return (
                       <tr key={order.id} className="hover:bg-[#fafcf9]">
-                        <td className="py-3.5 pr-4 font-semibold text-[#17281e]">
+                        <td className="py-4 pr-4 font-semibold text-[#17281e]">
                           {order.product ? (
                             <Link
                               to={`/products/${order.productId}`}
@@ -871,35 +871,35 @@ export default function DashboardPage() {
                             'Produce item'
                           )}
                         </td>
-                        <td className="py-3.5 pr-4 text-[#556459]">
+                        <td className="py-4 pr-4 text-[#4f5f53]">
                           {counterparty || (isFarmer ? 'Buyer' : 'Farmer')}
                         </td>
-                        <td className="py-3.5 pr-4 text-[#556459]">
+                        <td className="py-4 pr-4 text-[#4f5f53]">
                           {Number(order.quantity).toLocaleString('en-KE')} {order.product?.unit || 'unit'}
                         </td>
-                        <td className="py-3.5 pr-4 font-display font-bold text-forest">
+                        <td className="py-4 pr-4 font-display font-bold text-forest">
                           {formatKes(order.totalPrice)}
                         </td>
-                        <td className="py-3.5 pr-4 text-[#6d7d71]">
+                        <td className="py-4 pr-4 text-[#5f6f63]">
                           {formatShortDate(order.createdAt)}
                         </td>
-                        <td className="py-3.5 pr-4">
+                        <td className="py-4 pr-4">
                           <span
-                            className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${badge.className}`}
+                            className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-bold ${badge.className}`}
                           >
                             {badge.label}
                           </span>
                         </td>
                         {isFarmer && (
-                          <td className="py-3.5 text-right">
-                            <div className="inline-flex items-center justify-end gap-1.5">
+                          <td className="py-4 text-right">
+                            <div className="inline-flex items-center justify-end gap-2">
                               {order.status === 'PENDING' && (
                                 <>
                                   <button
                                     type="button"
                                     disabled={busy}
                                     onClick={() => void handleOrderStatus(order.id, 'CONFIRMED')}
-                                    className="rounded-lg bg-forest px-2.5 py-1.5 text-[11px] font-bold text-white hover:bg-[#113020] disabled:opacity-50"
+                                    className="rounded-lg bg-forest px-3 py-1.5 text-xs font-bold text-white hover:bg-[#113020] disabled:opacity-50"
                                   >
                                     Confirm
                                   </button>
@@ -907,7 +907,7 @@ export default function DashboardPage() {
                                     type="button"
                                     disabled={busy}
                                     onClick={() => void handleOrderStatus(order.id, 'CANCELLED')}
-                                    className="rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-[11px] font-bold text-rose-700 hover:bg-rose-100 disabled:opacity-50"
+                                    className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-bold text-rose-700 hover:bg-rose-100 disabled:opacity-50"
                                   >
                                     Cancel
                                   </button>
@@ -919,7 +919,7 @@ export default function DashboardPage() {
                                     type="button"
                                     disabled={busy}
                                     onClick={() => void handleOrderStatus(order.id, 'READY')}
-                                    className="rounded-lg bg-forest px-2.5 py-1.5 text-[11px] font-bold text-white hover:bg-[#113020] disabled:opacity-50"
+                                    className="rounded-lg bg-forest px-3 py-1.5 text-xs font-bold text-white hover:bg-[#113020] disabled:opacity-50"
                                   >
                                     Mark ready
                                   </button>
@@ -927,7 +927,7 @@ export default function DashboardPage() {
                                     type="button"
                                     disabled={busy}
                                     onClick={() => void handleOrderStatus(order.id, 'CANCELLED')}
-                                    className="rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-[11px] font-bold text-rose-700 hover:bg-rose-100 disabled:opacity-50"
+                                    className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-bold text-rose-700 hover:bg-rose-100 disabled:opacity-50"
                                   >
                                     Cancel
                                   </button>
@@ -938,13 +938,13 @@ export default function DashboardPage() {
                                   type="button"
                                   disabled={busy}
                                   onClick={() => void handleOrderStatus(order.id, 'COMPLETED')}
-                                  className="rounded-lg bg-leaf px-2.5 py-1.5 text-[11px] font-bold text-white hover:bg-forest disabled:opacity-50"
+                                  className="rounded-lg bg-leaf px-3 py-1.5 text-xs font-bold text-white hover:bg-forest disabled:opacity-50"
                                 >
                                   Complete
                                 </button>
                               )}
                               {(order.status === 'COMPLETED' || order.status === 'CANCELLED') && (
-                                <span className="text-[11px] text-[#8b998e]">No action</span>
+                                <span className="text-xs text-[#7a897d]">No action</span>
                               )}
                             </div>
                           </td>

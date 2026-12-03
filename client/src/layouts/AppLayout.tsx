@@ -21,11 +21,11 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                 Mkulima<span className="font-medium text-[#647868]">Connect</span>
               </span>
             </Link>
-            <p className="mt-3 text-xs leading-relaxed text-[#6b7a6f]">
+            <p className="mt-3 text-sm leading-relaxed text-[#5c6b60]">
               Connecting Kenyan smallholder farmers directly with local buyers for fresher harvests and fairer farmgate returns.
             </p>
-            <div className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-[#dce6d7] bg-white px-3 py-1 text-[11px] font-semibold text-forest">
-              <ShieldCheck className="h-3.5 w-3.5 text-leaf" />
+            <div className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-[#dce6d7] bg-white px-3 py-1.5 text-xs font-semibold text-forest">
+              <ShieldCheck className="h-4 w-4 text-leaf" />
               Direct farm-to-market platform
             </div>
           </div>
@@ -34,7 +34,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
             <h3 className="font-display text-xs font-extrabold uppercase tracking-wider text-[#1c2f23]">
               Platform
             </h3>
-            <ul className="mt-3 space-y-2.5 text-xs">
+            <ul className="mt-3 space-y-2.5 text-sm">
               <li>
                 <Link to="/" className="transition-colors hover:text-forest">
                   Browse marketplace
@@ -57,7 +57,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
             <h3 className="font-display text-xs font-extrabold uppercase tracking-wider text-[#1c2f23]">
               Get Started
             </h3>
-            <ul className="mt-3 space-y-2.5 text-xs">
+            <ul className="mt-3 space-y-2.5 text-sm">
               <li>
                 <Link to="/register" className="transition-colors hover:text-forest">
                   Join as a farmer
@@ -80,17 +80,17 @@ export default function AppLayout({ children }: { children: ReactNode }) {
             <h3 className="font-display text-xs font-extrabold uppercase tracking-wider text-[#1c2f23]">
               Active Regions
             </h3>
-            <ul className="mt-3 space-y-2.5 text-xs">
-              <li className="flex items-center gap-1.5">
-                <MapPin className="h-3.5 w-3.5 text-leaf" />
+            <ul className="mt-3 space-y-2.5 text-sm">
+              <li className="flex items-center gap-2">
+                <MapPin className="h-4 w-4 shrink-0 text-leaf" />
                 Murang’a & Central Highlands
               </li>
-              <li className="flex items-center gap-1.5">
-                <MapPin className="h-3.5 w-3.5 text-leaf" />
+              <li className="flex items-center gap-2">
+                <MapPin className="h-4 w-4 shrink-0 text-leaf" />
                 Nakuru & Rift Valley
               </li>
-              <li className="flex items-center gap-1.5">
-                <MapPin className="h-3.5 w-3.5 text-leaf" />
+              <li className="flex items-center gap-2">
+                <MapPin className="h-4 w-4 shrink-0 text-leaf" />
                 Nairobi & Kiambu Markets
               </li>
             </ul>
@@ -98,7 +98,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
         </div>
 
         <div className="border-t border-[#e7eee4]">
-          <div className="mx-auto flex max-w-[1180px] flex-col items-center justify-between gap-2 px-[5%] py-5 text-[11px] text-[#758478] sm:flex-row lg:px-0">
+          <div className="mx-auto flex max-w-[1180px] flex-col items-center justify-between gap-2 px-[5%] py-5 text-sm text-[#66766a] sm:flex-row lg:px-0">
             <span>Growing stronger connections from farm to market.</span>
             <span>© {new Date().getFullYear()} MkulimaConnect. All rights reserved.</span>
           </div>

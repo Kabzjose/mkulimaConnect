@@ -281,7 +281,7 @@ export default function ProductPage() {
     <main className="mx-auto max-w-[1180px] px-[5%] py-10 pb-20 lg:px-0 lg:py-12">
       <Link
         to="/"
-        className="inline-flex items-center gap-2 rounded-lg px-2 py-1 text-xs font-bold text-[#5a725f] transition-colors hover:bg-[#f2f7f0] hover:text-forest"
+        className="inline-flex items-center gap-2 rounded-lg px-2 py-1 text-sm font-bold text-[#526a57] transition-colors hover:bg-[#f2f7f0] hover:text-forest"
       >
         <ArrowLeft className="h-4 w-4" />
         Back to marketplace
@@ -332,24 +332,24 @@ export default function ProductPage() {
                     <h2 className="font-display text-base font-extrabold text-[#17281e]">
                       {farmerName}
                     </h2>
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[#e5f1e2] px-2 py-0.5 text-[10px] font-bold text-forest">
-                      <ShieldCheck className="h-3 w-3" />
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[#e5f1e2] px-2.5 py-0.5 text-xs font-bold text-forest">
+                      <ShieldCheck className="h-3.5 w-3.5" />
                       Grower
                     </span>
                   </div>
-                  <p className="mt-0.5 flex items-center gap-1 text-xs text-[#66766a]">
-                    <MapPin className="h-3.5 w-3.5 text-leaf" />
+                  <p className="mt-0.5 flex items-center gap-1 text-sm text-[#5c6b60]">
+                    <MapPin className="h-4 w-4 text-leaf" />
                     {product.farmer?.location || product.location}
                   </p>
                 </div>
               </div>
 
-              <div className="rounded-xl border border-[#e0e9dc] bg-white px-3.5 py-2 text-right">
-                <div className="flex items-center justify-end gap-1 font-display text-sm font-extrabold text-forest">
+              <div className="rounded-xl border border-[#e0e9dc] bg-white px-4 py-2.5 text-right">
+                <div className="flex items-center justify-end gap-1 font-display text-base font-extrabold text-forest">
                   <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
                   {averageRating ?? 'New'}
                 </div>
-                <p className="text-[11px] text-[#6d7c71]">
+                <p className="text-xs text-[#66766a]">
                   {reviews.length} {reviews.length === 1 ? 'review' : 'reviews'}
                 </p>
               </div>
@@ -361,11 +361,11 @@ export default function ProductPage() {
         <div className="lg:col-span-6">
           <div className="flex flex-wrap items-center gap-2">
             <span
-              className={`inline-flex items-center rounded-full border px-3 py-1 text-[11px] font-bold uppercase tracking-wider ${getCategoryBadgeClass(product.category)}`}
+              className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-bold uppercase tracking-wider ${getCategoryBadgeClass(product.category)}`}
             >
               {product.category}
             </span>
-            <span className="inline-flex items-center gap-1 rounded-full bg-[#f4f7f2] px-3 py-1 text-xs font-medium text-[#5d6c61]">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f4f7f2] px-3 py-1 text-sm font-medium text-[#526256]">
               <MapPin className="h-3.5 w-3.5 text-leaf" />
               {product.location}
             </span>
@@ -375,7 +375,7 @@ export default function ProductPage() {
             {product.name}
           </h1>
 
-          <p className="mt-3 text-sm leading-relaxed text-[#5c6c60] sm:text-base">
+          <p className="mt-3 text-base leading-relaxed text-[#526256]">
             {product.description?.trim() || 'Fresh produce listed directly by a local grower for farmgate pickup or direct buyer coordination.'}
           </p>
 
@@ -383,38 +383,38 @@ export default function ProductPage() {
             <span className="font-display text-3xl font-extrabold text-forest">
               {formatKes(product.price)}
             </span>
-            <span className="text-sm font-medium text-[#6b7b6f]">/ {product.unit}</span>
+            <span className="text-base font-medium text-[#5f6f63]">/ {product.unit}</span>
           </div>
 
           {/* Order Box */}
           <div className="mt-6 rounded-2xl border border-[#e1e9de] bg-white p-6 shadow-sm">
-            <h2 className="font-display text-base font-extrabold text-[#17281e]">
+            <h2 className="font-display text-lg font-extrabold text-[#17281e]">
               Place a direct order
             </h2>
 
             {!user ? (
               <div className="mt-3">
-                <p className="text-sm text-[#647368]">
+                <p className="text-[15px] text-[#5c6b60]">
                   Log in or create a buyer account to order directly from {farmerName}.
                 </p>
                 <div className="mt-4 flex flex-wrap gap-3">
                   <Link
                     to="/login"
-                    className="inline-flex items-center gap-2 rounded-xl bg-forest px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-[#113020]"
+                    className="inline-flex items-center gap-2 rounded-xl bg-forest px-5 py-3 text-[15px] font-bold text-white transition-colors hover:bg-[#113020]"
                   >
                     <ShoppingBasket className="h-4 w-4" />
                     Log in to order
                   </Link>
                   <Link
                     to="/register"
-                    className="inline-flex items-center gap-2 rounded-xl border border-[#cfdccc] bg-white px-5 py-3 text-sm font-bold text-forest hover:bg-[#f4f8f2]"
+                    className="inline-flex items-center gap-2 rounded-xl border border-[#cfdccc] bg-white px-5 py-3 text-[15px] font-bold text-forest hover:bg-[#f4f8f2]"
                   >
                     Create buyer account
                   </Link>
                 </div>
               </div>
             ) : user.role !== 'BUYER' ? (
-              <div className="mt-3 rounded-xl border border-[#e5ece2] bg-[#f8faf6] p-4 text-sm text-[#5d6d61]">
+              <div className="mt-3 rounded-xl border border-[#e5ece2] bg-[#f8faf6] p-4 text-[15px] text-[#526256]">
                 {isOwner ? (
                   <p>
                     This is one of your active farm listings. Manage incoming orders and inventory from your{' '}
@@ -430,15 +430,15 @@ export default function ProductPage() {
                 )}
               </div>
             ) : isOutOfStock ? (
-              <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm font-medium text-amber-900">
+              <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-[15px] font-medium text-amber-900">
                 This harvest is currently out of stock. Check back soon or explore similar produce in the marketplace.
               </div>
             ) : (
               <form onSubmit={placeOrder} className="mt-4 space-y-4">
                 <div>
-                  <div className="flex items-center justify-between text-xs font-bold text-[#4e5d52]">
+                  <div className="flex items-center justify-between text-sm font-bold text-[#3f4f43]">
                     <label htmlFor="order-qty">Quantity ({product.unit})</label>
-                    <span className="text-[#728276]">
+                    <span className="text-[#66766a]">
                       Max {availableQty.toLocaleString('en-KE')} {product.unit}
                     </span>
                   </div>
@@ -452,7 +452,7 @@ export default function ProductPage() {
                       required
                       value={quantity}
                       onChange={(e) => setQuantity(Number(e.target.value))}
-                      className="h-11 w-full rounded-xl border border-[#d9e2d6] px-3.5 text-sm font-semibold text-[#17281e] outline-none focus:border-leaf"
+                      className="h-12 w-full rounded-xl border border-[#d9e2d6] px-3.5 text-base font-semibold text-[#17281e] outline-none focus:border-leaf"
                     />
                     {[1, 5, 10]
                       .filter((preset) => preset <= availableQty)
@@ -461,7 +461,7 @@ export default function ProductPage() {
                           key={preset}
                           type="button"
                           onClick={() => setQuantity(preset)}
-                          className={`h-11 shrink-0 rounded-xl border px-3 text-xs font-bold transition-colors ${
+                          className={`h-12 shrink-0 rounded-xl border px-3.5 text-sm font-bold transition-colors ${
                             quantity === preset
                               ? 'border-forest bg-[#edf5ea] text-forest'
                               : 'border-[#dde5da] bg-[#f8faf6] text-[#556459] hover:border-leaf'
@@ -473,9 +473,9 @@ export default function ProductPage() {
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between rounded-xl bg-[#f6f9f4] px-4 py-3 text-sm">
-                  <span className="text-[#5e6e62]">Estimated order total</span>
-                  <strong className="font-display text-lg font-extrabold text-forest">
+                <div className="flex items-center justify-between rounded-xl bg-[#f6f9f4] px-4 py-3.5 text-[15px]">
+                  <span className="text-[#526256]">Estimated order total</span>
+                  <strong className="font-display text-xl font-extrabold text-forest">
                     {formatKes(orderTotal)}
                   </strong>
                 </div>
@@ -483,7 +483,7 @@ export default function ProductPage() {
                 <button
                   type="submit"
                   disabled={orderBusy || validQuantity <= 0 || validQuantity > availableQty}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-forest px-5 py-3.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-[#113020] disabled:cursor-not-allowed disabled:opacity-60"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-forest px-5 py-3.5 text-[15px] font-bold text-white shadow-sm transition-colors hover:bg-[#113020] disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   <ShoppingBasket className="h-4 w-4" />
                   {orderBusy ? 'Placing order…' : `Place order • ${formatKes(orderTotal)}`}
@@ -493,7 +493,7 @@ export default function ProductPage() {
 
             {orderNotice && (
               <div
-                className={`mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl px-4 py-3 text-xs font-semibold ${
+                className={`mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl px-4 py-3 text-sm font-semibold ${
                   orderNotice.type === 'success'
                     ? 'bg-emerald-50 text-emerald-900'
                     : 'bg-rose-50 text-rose-800'
@@ -518,19 +518,19 @@ export default function ProductPage() {
       <section className="mt-14 border-t border-[#e8efe5] pt-12">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
-            <p className="text-[11px] font-extrabold uppercase tracking-[1.6px] text-[#5e7a63]">
+            <p className="text-xs font-extrabold uppercase tracking-[1.6px] text-[#5e7a63]">
               Buyer feedback
             </p>
-            <h2 className="mt-1 font-display text-2xl font-extrabold tracking-tight text-[#17281e]">
+            <h2 className="mt-1 font-display text-2xl font-extrabold tracking-tight text-[#17281e] sm:text-3xl">
               Reviews for {farmerName}
             </h2>
           </div>
 
           {averageRating && (
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#e2eae0] bg-[#f8faf6] px-4 py-2 text-xs font-bold text-forest">
+            <div className="inline-flex items-center gap-2 rounded-full border border-[#e2eae0] bg-[#f8faf6] px-4 py-2 text-sm font-bold text-forest">
               <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
               <span>{averageRating} out of 5</span>
-              <span className="text-[#728276]">({reviews.length} verified reviews)</span>
+              <span className="text-[#66766a]">({reviews.length} verified reviews)</span>
             </div>
           )}
         </div>
@@ -545,10 +545,10 @@ export default function ProductPage() {
               </div>
             ) : reviews.length === 0 ? (
               <div className="rounded-2xl border border-dashed border-[#d7e2d3] bg-[#f9fbf8] p-8 text-center">
-                <p className="font-display text-base font-bold text-[#1f3326]">
+                <p className="font-display text-lg font-bold text-[#1f3326]">
                   No reviews yet for {farmerName}
                 </p>
-                <p className="mt-1 text-xs text-[#6a7a6e]">
+                <p className="mt-1.5 text-sm text-[#5f6f63]">
                   Buyers can leave a verified rating after completing an order with this grower.
                 </p>
               </div>
@@ -559,15 +559,15 @@ export default function ProductPage() {
                   className="rounded-2xl border border-[#e4ebe1] bg-white p-5 shadow-sm"
                 >
                   <div className="flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-2.5">
-                      <span className="grid h-8 w-8 place-items-center rounded-full bg-[#e8f2e4] font-display text-xs font-extrabold text-forest">
+                    <div className="flex items-center gap-3">
+                      <span className="grid h-9 w-9 place-items-center rounded-full bg-[#e8f2e4] font-display text-xs font-extrabold text-forest">
                         {getInitials(review.buyer?.name)}
                       </span>
                       <div>
-                        <p className="text-sm font-bold text-[#17281e]">
+                        <p className="text-[15px] font-bold text-[#17281e]">
                           {review.buyer?.name || 'Verified buyer'}
                         </p>
-                        <p className="text-[11px] text-[#76867a]">
+                        <p className="text-xs text-[#66766a]">
                           {formatShortDate(review.createdAt)}
                         </p>
                       </div>
@@ -587,7 +587,7 @@ export default function ProductPage() {
                     </div>
                   </div>
                   {review.comment && (
-                    <p className="mt-3 text-sm leading-relaxed text-[#4f5f53]">
+                    <p className="mt-3 text-[15px] leading-relaxed text-[#4f5f53]">
                       {review.comment}
                     </p>
                   )}
@@ -599,31 +599,31 @@ export default function ProductPage() {
           {/* Review Submission Card */}
           <div className="lg:col-span-5">
             <div className="rounded-2xl border border-[#e4ebe1] bg-[#f8faf6] p-6">
-              <div className="flex items-center gap-2 font-display text-base font-extrabold text-[#17281e]">
+              <div className="flex items-center gap-2 font-display text-lg font-extrabold text-[#17281e]">
                 <MessageSquarePlus className="h-5 w-5 text-leaf" />
                 Rate this farmer
               </div>
 
               {!user ? (
-                <p className="mt-2 text-xs leading-relaxed text-[#657569]">
+                <p className="mt-2.5 text-sm leading-relaxed text-[#5c6b60]">
                   <Link to="/login" className="font-bold text-forest underline">
                     Log in
                   </Link>{' '}
                   as a buyer after completing an order to share your experience with {farmerName}.
                 </p>
               ) : user.role !== 'BUYER' ? (
-                <p className="mt-2 text-xs leading-relaxed text-[#657569]">
+                <p className="mt-2.5 text-sm leading-relaxed text-[#5c6b60]">
                   Only buyer accounts with completed orders can submit farmer reviews.
                 </p>
               ) : !canReview ? (
-                <p className="mt-2 text-xs leading-relaxed text-[#657569]">
+                <p className="mt-2.5 text-sm leading-relaxed text-[#5c6b60]">
                   Reviews unlock automatically once you have at least one{' '}
                   <strong>completed order</strong> with {farmerName}.
                 </p>
               ) : (
                 <form onSubmit={submitReview} className="mt-4 space-y-4">
                   <div>
-                    <span className="block text-xs font-bold text-[#4f5f53]">Your rating</span>
+                    <span className="block text-sm font-bold text-[#3f4f43]">Your rating</span>
                     <div className="mt-2 flex items-center gap-1.5">
                       {[1, 2, 3, 4, 5].map((starValue) => (
                         <button
@@ -642,12 +642,12 @@ export default function ProductPage() {
                           />
                         </button>
                       ))}
-                      <span className="ml-2 text-xs font-bold text-forest">{rating} / 5</span>
+                      <span className="ml-2 text-sm font-bold text-forest">{rating} / 5</span>
                     </div>
                   </div>
 
                   <div>
-                    <label htmlFor="farmer-review-comment" className="block text-xs font-bold text-[#4f5f53]">
+                    <label htmlFor="farmer-review-comment" className="block text-sm font-bold text-[#3f4f43]">
                       Comment (optional)
                     </label>
                     <textarea
@@ -656,21 +656,21 @@ export default function ProductPage() {
                       value={comment}
                       onChange={(e) => setComment(e.target.value)}
                       placeholder="Share produce quality, communication, or pickup experience..."
-                      className="mt-1.5 w-full rounded-xl border border-[#d9e2d6] bg-white p-3 text-sm text-[#17281e] outline-none focus:border-leaf"
+                      className="mt-1.5 w-full rounded-xl border border-[#d9e2d6] bg-white p-3.5 text-[15px] text-[#17281e] outline-none focus:border-leaf"
                     />
                   </div>
 
                   <button
                     type="submit"
                     disabled={reviewBusy}
-                    className="inline-flex w-full items-center justify-center rounded-xl bg-forest px-4 py-3 text-xs font-bold text-white transition-colors hover:bg-[#113020] disabled:opacity-60"
+                    className="inline-flex w-full items-center justify-center rounded-xl bg-forest px-4 py-3.5 text-sm font-bold text-white transition-colors hover:bg-[#113020] disabled:opacity-60"
                   >
                     {reviewBusy ? 'Saving review…' : 'Submit review'}
                   </button>
 
                   {reviewNotice && (
                     <p
-                      className={`rounded-xl px-3 py-2 text-xs font-semibold ${
+                      className={`rounded-xl px-3.5 py-2.5 text-sm font-semibold ${
                         reviewNotice.type === 'success'
                           ? 'bg-emerald-50 text-emerald-900'
                           : 'bg-rose-50 text-rose-800'

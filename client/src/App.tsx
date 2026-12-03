@@ -18,10 +18,10 @@ function NotFoundPage() {
         <p className="mt-4 text-xs font-extrabold uppercase tracking-[1.6px] text-[#5e7a63]">
           404 • Page not found
         </p>
-        <h1 className="mt-2 font-display text-2xl font-extrabold text-forest">
+        <h1 className="mt-2 font-display text-3xl font-extrabold text-forest">
           We couldn’t find that page
         </h1>
-        <p className="mt-2 text-sm text-[#66766a]">
+        <p className="mt-2 text-base text-[#66766a]">
           The page you requested may have moved or does not exist. Head back to the marketplace to browse fresh produce.
         </p>
         <Link
