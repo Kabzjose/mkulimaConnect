@@ -2,7 +2,7 @@
 
 ## Individual contribution
 
-**Contributor:** _Your name_  
+**Contributor:** Joseph Ndungu 
 **Role:** Full-Stack Developer
 
 As the sole developer, I designed and implemented the MkulimaConnect application across the frontend, backend, database and deployment configuration.
