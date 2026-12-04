@@ -1,97 +1,194 @@
 # MkulimaConnect
 
-A full-stack agricultural marketplace connecting small-scale farmers with buyers. The project is aligned with UN SDGs 1 (No Poverty), 2 (Zero Hunger), and 8 (Decent Work and Economic Growth).
+A full-stack agricultural marketplace connecting small-scale farmers with buyers. MkulimaConnect aims to improve access to agricultural markets, support farmers' livelihoods and make produce discovery and purchasing easier.
+
+The project aligns with the following United Nations Sustainable Development Goals:
+
+- **SDG 1 – No Poverty:** Supports farmers in accessing potential buyers and markets.
+- **SDG 2 – Zero Hunger:** Supports agricultural trade and access to food.
+- **SDG 8 – Decent Work and Economic Growth:** Encourages economic opportunities for small-scale farmers.
+
+## Live Application
+
+- **Frontend:** https://client-pink-five-55.vercel.app/
+- **Backend API:** https://mkulimaconnect-p6lf.onrender.com
+- **API documentation:** https://mkulimaconnect-p6lf.onrender.com/api/docs
+- **GitHub repository:** https://github.com/Kabzjose/mkulimaConnect
 
 ## Features
 
-- Farmer and buyer account registration and JWT login.
-- Role-aware API foundation (`FARMER`, `BUYER`, `ADMIN`).
-- Farmer produce listings with category, price, quantity, unit, location and availability.
-- Browse and search active produce listings.
-- Buyers can place orders; the API validates stock and updates inventory within a database transaction.
-- Farmers can view orders and update order status.
-- Buyer reviews and ratings for farmers.
-- Market price records by crop, market and unit.
+### Authentication and Users
+- Farmer and buyer registration and login.
+- JWT-based authentication.
+- Role-aware API foundation for FARMER, BUYER and ADMIN roles.
+
+### Agricultural Marketplace
+- Farmers can create produce listings.
+- Listings include crop category, price, quantity, unit, location and availability.
+- Buyers can browse and search active produce listings.
+
+### Orders and Inventory
+- Buyers can place orders for listed produce.
+- The API validates available stock when processing orders.
+- Order creation and inventory updates are handled within a database transaction.
+- Farmers can view orders and update their order status.
+
+### Reviews and Market Information
+- Buyers can submit reviews and ratings for farmers.
+- Market price records can be stored by crop, market and unit.
+
+### Analytics
 - Farmer sales and marketplace summary analytics.
-- PostgreSQL persistence through Prisma.
-- API validation, centralized error handling and Swagger documentation.
-- Unit and end-to-end test foundations for critical logic.
 
-## Tech stack
+### API Capabilities
+- Request validation.
+- Centralized error handling.
+- Swagger API documentation.
+- Unit and end-to-end testing infrastructure for critical application behaviour.
 
-**API:** NestJS, TypeScript, Prisma ORM, PostgreSQL, JWT, bcrypt, class-validator, Swagger, Jest, Supertest.
+## Technology Stack
 
-**Client:** React, TypeScript, Vite, Tailwind CSS, React Router, Axios, Lucide React, Recharts.
+| Layer | Technologies |
+|---|---|
+| Frontend | React, TypeScript, Vite |
+| Styling | Tailwind CSS |
+| Routing | React Router |
+| API communication | Axios |
+| Charts | Recharts |
+| Backend | NestJS, TypeScript |
+| ORM | Prisma |
+| Database | PostgreSQL (Neon) |
+| Authentication | JWT, bcrypt |
+| Validation | class-validator |
+| API documentation | Swagger |
+| Testing | Jest, Supertest |
+| Icons | Lucide React |
+
+## Project Structure
+
+```text
+MkulimaConnect/
+├── api/
+│   ├── prisma/
+│   │   ├── schema.prisma
+│   │   └── seed.ts
+│   ├── src/
+│   │   ├── auth/
+│   │   ├── users/
+│   │   ├── products/
+│   │   ├── orders/
+│   │   ├── reviews/
+│   │   ├── market-prices/
+│   │   ├── analytics/
+│   │   ├── prisma/
+│   │   └── common/
+│   └── test/
+│
+├── client/
+│   └── src/
+│       ├── components/
+│       ├── layouts/
+│       ├── pages/
+│       ├── services/
+│       ├── context/
+│       └── types/
+│
+├── README.md
+├── DEPLOYMENT.md
+└── CONTRIBUTIONS.md
+```
 
 ## Requirements
 
-- Node.js 20 or newer
-- npm 10 or newer
-- PostgreSQL 14 or newer
-- Git (optional)
+- Node.js 20 or newer.
+- npm 10 or newer.
+- PostgreSQL 14 or newer.
+- Git.
 
-## Setup
+## Local Installation and Setup
 
-### 1. Create the database
+### 1. Clone the repository
 
-Create a PostgreSQL database named `mkulimaconnect`, or choose another name and update `api/.env`.
+```bash
+git clone https://github.com/Kabzjose/mkulimaConnect.git
+cd mkulimaConnect
+```
 
-Example using `psql`:
+### 2. Set up the database
+
+Create a PostgreSQL database:
 
 ```sql
 CREATE DATABASE mkulimaconnect;
 ```
 
-### 2. Configure the API
+### 3. Configure and run the API
 
 ```bash
 cd api
-cp .env.example .env
 npm install
+cp .env.example .env
 ```
 
-Update `DATABASE_URL` and `JWT_SECRET` in `api/.env`.
-
-Example:
+Update `api/.env`:
 
 ```env
 DATABASE_URL="postgresql://postgres:your_password@localhost:5432/mkulimaconnect?schema=public"
-JWT_SECRET="replace-this-with-a-long-random-secret"
+JWT_SECRET="replace-with-a-long-random-secret"
 PORT=3000
 CLIENT_URL="http://localhost:5173"
 ```
 
-Generate Prisma Client and create the database tables:
+Generate Prisma Client and apply the development migration:
 
 ```bash
 npx prisma generate
 npx prisma migrate dev --name init
+```
+
+Load development sample data:
+
+```bash
 npm run prisma:seed
+```
+
+Start the API:
+
+```bash
 npm run start:dev
 ```
 
 API: `http://localhost:3000/api`
 
-Swagger docs: `http://localhost:3000/api/docs`
+Swagger documentation: `http://localhost:3000/api/docs`
 
-### 3. Configure the frontend
+### 4. Configure and run the frontend
 
 Open a second terminal:
 
 ```bash
 cd client
-cp .env.example .env
 npm install
+cp .env.example .env
+```
+
+Configure `client/.env`:
+
+```env
+VITE_API_URL=http://localhost:3000/api
+```
+
+Start the frontend:
+
+```bash
 npm run dev
 ```
 
 Frontend: `http://localhost:5173`
 
-The frontend uses `VITE_API_URL=http://localhost:3000/api` by default.
+## Demo Data
 
-## Demo seed data
-
-The seed script creates demo accounts and sample produce listings. Default credentials:
+The development seed script creates sample accounts and produce listings.
 
 | Role | Email | Password |
 |---|---|---|
@@ -99,97 +196,95 @@ The seed script creates demo accounts and sample produce listings. Default crede
 | Farmer | farmer@mkulimaconnect.local | Farmer123! |
 | Buyer | buyer@mkulimaconnect.local | Buyer123! |
 
-Change these credentials before deploying publicly. Seed data is for local development only.
+These credentials are intended for local development only. Do not use the seeded passwords for production accounts. Review the seed script before running it against a shared or production database.
 
-## Useful commands
+## Useful Commands
 
 ### API
 
 ```bash
-cd api
-npm run start:dev       # development server
-npm run build           # production build
-npm run start:prod      # run compiled build
-npm run test            # unit tests
-npm run test:e2e        # end-to-end tests
-npm run test:cov        # coverage
-npm run prisma:studio   # database GUI
-npm run prisma:seed     # seed demo data
+npm run start:dev       # Start development server
+npm run build           # Compile production build
+npm run start:prod      # Start compiled application
+npm run test            # Run unit tests
+npm run test:e2e        # Run end-to-end tests
+npm run test:cov        # Generate test coverage
+npm run prisma:seed     # Load development seed data
 ```
 
 ### Client
 
 ```bash
-cd client
-npm run dev             # Vite development server
-npm run build           # production build
-npm run preview         # preview production build
-npm run lint            # ESLint
-```
-
-## Project structure
-
-```text
-api/
-  prisma/                 Prisma schema and seed
-  src/
-    auth/                 Registration, login, JWT strategy
-    users/                User profile endpoints
-    products/             Produce listing endpoints
-    orders/               Order creation and status updates
-    reviews/              Farmer reviews
-    market-prices/        Market price records
-    analytics/            Dashboard metrics
-    prisma/               Prisma service/module
-    common/               Shared guards/decorators
-  test/                   E2E tests
-
-client/
-  src/
-    components/           Shared UI components
-    layouts/              Application layouts
-    pages/                Route-level pages
-    services/             API client and requests
-    context/              Authentication context
-    types/                Shared TypeScript types
+npm run dev             # Start Vite development server
+npm run build           # Build frontend for production
+npm run preview         # Preview production build
+npm run lint            # Run ESLint
 ```
 
 ## Screenshots
 
-Add screenshots after running the application and capturing the finished UI. Suggested screenshots:
-- Marketplace home and produce catalogue
-- Farmer dashboard
-- Product details and order flow
-- Buyer order history
-- Market prices and analytics
+Add screenshots of the deployed application to this section:
 
-## Live deployment
+1. Marketplace home page and produce catalogue.
+2. Farmer dashboard.
+3. Produce details and ordering workflow.
+4. Buyer order history.
+5. Market prices and analytics.
 
-- Frontend: _Add deployed client URL_
-- API: _Add deployed API URL_
-- API documentation: _Add deployed Swagger URL_
+## Testing
 
-The deployed version should be built from the same commit/tag submitted in the repository.
+The project includes unit and end-to-end testing infrastructure using Jest and Supertest.
 
-## GitHub Actions CI/CD
+Important workflows to test include:
 
-The workflows in `.github/workflows/ci.yml` run on pull requests and pushes to `main`:
+- User registration and authentication.
+- Produce listing creation and retrieval.
+- Order creation and stock validation.
+- Inventory updates after successful orders.
+- Order status updates.
+- Review submission.
 
-- Client: `npm ci`, ESLint, and a production Vite build.
-- API: PostgreSQL 16 service, Prisma client generation and migrations, ESLint, unit tests, end-to-end tests, and a NestJS production build.
-- Production delivery: after both CI jobs pass on `main`, the workflow deploys the client to Vercel and calls the API host's deploy hook. These deploy steps are skipped with a notice until their secrets are configured.
+Record the actual test commands run and their results before submission.
 
-Add these under **Repository Settings → Secrets and variables → Actions → Secrets** to enable production delivery:
+## Limitations and Future Improvements
+
+The following capabilities are not currently integrated:
+
+- Online payment collection.
+- SMS and email notifications.
+- Image uploads.
+- External live market-price feeds.
+- Production moderation tools.
+- Additional production security hardening.
+
+Market prices are currently managed as database records rather than automatically retrieved from an external market-price provider.
+
+## Continuous Integration and Deployment
+
+The repository includes a GitHub Actions workflow at `.github/workflows/ci.yml`.
+
+The workflow is intended to run checks on pushes to `main` and pull requests, including:
+
+- Client dependency installation, linting and production build.
+- API dependency installation and Prisma Client generation.
+- API migrations, linting, unit tests, end-to-end tests and production build.
+- Optional production deployment steps when the required deployment secrets are configured.
+
+Production deployment secrets are configured under:
+
+**GitHub → Repository Settings → Secrets and variables → Actions**
 
 | Secret | Purpose |
 |---|---|
-| `VERCEL_TOKEN` | Vercel access token for production deployments |
-| `VERCEL_ORG_ID` | Vercel team or account ID |
-| `VERCEL_PROJECT_ID` | Vercel client project ID |
-| `API_DEPLOY_HOOK_URL` | Production deploy hook URL supplied by the API hosting provider |
+| `VERCEL_TOKEN` | Vercel deployment authentication |
+| `VERCEL_ORG_ID` | Vercel account or team identifier |
+| `VERCEL_PROJECT_ID` | Vercel project identifier |
+| `API_DEPLOY_HOOK_URL` | API hosting provider's deployment hook |
 
-Set `VITE_API_URL` as a production environment variable in the Vercel project. Configure the API host's `DATABASE_URL`, `JWT_SECRET`, `CLIENT_URL`, and any other runtime settings there as well. The API deploy hook should be attached to this repository's `main` branch so it deploys the same commit after CI passes.
+The frontend's production `VITE_API_URL` and backend runtime environment variables must also be configured in their respective hosting platforms.
 
-## Current implementation notes
+---
 
-This repository is a runnable starter implementation. Payment collection, SMS/email notifications, image uploads, external live market-price feeds, production moderation, and full production hardening are not integrated. Market prices are managed as database records and are not automatically live from an external provider.
+For production configuration and deployment details, see `DEPLOYMENT.md`.
+
+For individual work records, see `CONTRIBUTIONS.md`.
