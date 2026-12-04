@@ -2,9 +2,11 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, MapPin, ShieldCheck, Sprout } from 'lucide-react';
 import Navbar from '../components/Navbar';
+import { useAuth } from '../context/AuthContext';
 
 /** Shared application shell with sticky Navbar, flexible content region, and multi-column footer. */
 export default function AppLayout({ children }: { children: ReactNode }) {
+  const { user } = useAuth();
   return (
     <div className="flex min-h-screen flex-col bg-white">
       <Navbar />
@@ -28,7 +30,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
               <ShieldCheck className="h-4 w-4" />
               Direct farm-to-market platform
             </div>
-            <Link to="/register" className="footer-cta">Join the community <ArrowUpRight className="h-4 w-4" /></Link>
+            <Link to={user ? '/dashboard' : '/register'} className="footer-cta">{user ? 'Open your dashboard' : 'Join the community'} <ArrowUpRight className="h-4 w-4" /></Link>
           </div>
 
           <div>
@@ -56,24 +58,21 @@ export default function AppLayout({ children }: { children: ReactNode }) {
 
           <div>
             <h3 className="footer-heading">
-              Get Started
+              {user ? 'Your workspace' : 'Get started'}
             </h3>
             <ul className="footer-links">
-              <li>
-                <Link to="/register">
-                  Join as a farmer
-                </Link>
-              </li>
-              <li>
-                <Link to="/register">
-                  Register as a buyer
-                </Link>
-              </li>
-              <li>
-                <Link to="/login">
-                  Sign in to your account
-                </Link>
-              </li>
+              {user ? (
+                <>
+                  <li><Link to="/dashboard">Open your workspace</Link></li>
+                  <li><Link to="/">Browse the marketplace</Link></li>
+                </>
+              ) : (
+                <>
+                  <li><Link to="/register">Join as a farmer</Link></li>
+                  <li><Link to="/register">Register as a buyer</Link></li>
+                  <li><Link to="/login">Sign in to your account</Link></li>
+                </>
+              )}
             </ul>
           </div>
 

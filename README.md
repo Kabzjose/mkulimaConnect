@@ -171,6 +171,25 @@ Add screenshots after running the application and capturing the finished UI. Sug
 
 The deployed version should be built from the same commit/tag submitted in the repository.
 
+## GitHub Actions CI/CD
+
+The workflows in `.github/workflows/ci.yml` run on pull requests and pushes to `main`:
+
+- Client: `npm ci`, ESLint, and a production Vite build.
+- API: PostgreSQL 16 service, Prisma client generation and migrations, ESLint, unit tests, end-to-end tests, and a NestJS production build.
+- Production delivery: after both CI jobs pass on `main`, the workflow deploys the client to Vercel and calls the API host's deploy hook. These deploy steps are skipped with a notice until their secrets are configured.
+
+Add these under **Repository Settings → Secrets and variables → Actions → Secrets** to enable production delivery:
+
+| Secret | Purpose |
+|---|---|
+| `VERCEL_TOKEN` | Vercel access token for production deployments |
+| `VERCEL_ORG_ID` | Vercel team or account ID |
+| `VERCEL_PROJECT_ID` | Vercel client project ID |
+| `API_DEPLOY_HOOK_URL` | Production deploy hook URL supplied by the API hosting provider |
+
+Set `VITE_API_URL` as a production environment variable in the Vercel project. Configure the API host's `DATABASE_URL`, `JWT_SECRET`, `CLIENT_URL`, and any other runtime settings there as well. The API deploy hook should be attached to this repository's `main` branch so it deploys the same commit after CI passes.
+
 ## Current implementation notes
 
 This repository is a runnable starter implementation. Payment collection, SMS/email notifications, image uploads, external live market-price feeds, production moderation, and full production hardening are not integrated. Market prices are managed as database records and are not automatically live from an external provider.

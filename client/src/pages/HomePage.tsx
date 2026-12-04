@@ -53,6 +53,8 @@ export default function HomePage() {
     });
   }, [products, locationFilter, sortBy]);
   const selected = visibleProducts.find((p) => p.id === selectedId) || visibleProducts[0];
+  const sellingPath = user ? '/dashboard' : '/register';
+  const sellingLabel = !user ? 'Start selling' : user.role === 'FARMER' ? 'Manage listings' : 'Open dashboard';
   useEffect(() => { if (selected) setSelectedId(selected.id); }, [selected?.id]);
 
   return (
@@ -64,7 +66,7 @@ export default function HomePage() {
           <p>MkulimaConnect brings Kenyan farmers and buyers together. Farmers can list their harvests, and buyers can find produce, compare prices, and order directly from growers.</p>
           <div className="market-intro-actions">
             <a href="#listings" className="market-intro-primary">Browse produce <ArrowRight size={15} /></a>
-            {!user && <Link to="/register" className="market-intro-secondary">Join as a farmer</Link>}
+            <Link to={sellingPath} className="market-intro-secondary">{sellingLabel}</Link>
           </div>
         </div>
         <div className="market-intro-points" aria-label="How MkulimaConnect helps">
@@ -80,7 +82,7 @@ export default function HomePage() {
 
       <div className="market-heading-row">
         <div><p className="market-eyebrow"><Sprout size={15} /> Horticulture</p><h1>Horticulture market</h1><p>Fresh produce from growers across Kenya</p></div>
-        <Link className="market-sell-link" to="/register">Start selling <ArrowRight size={15} /></Link>
+        <Link className="market-sell-link" to={sellingPath}>{sellingLabel} <ArrowRight size={15} /></Link>
       </div>
 
       <div className="market-filters">
