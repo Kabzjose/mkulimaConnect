@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ChangeEvent } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
@@ -107,6 +107,7 @@ export default function DashboardPage() {
   const [statusFilter, setStatusFilter] = useState<'ALL' | OrderStatus>('ALL');
   const [updatingOrderId, setUpdatingOrderId] = useState<string | null>(null);
   const [showCreateForm, setShowCreateForm] = useState(false);
+  const createFormRef = useRef<HTMLElement | null>(null);
 
   const [form, setForm] = useState({
     name: '',
@@ -166,6 +167,11 @@ export default function DashboardPage() {
     if (location.hash !== '#orders' || loading) return;
     document.getElementById('orders')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }, [location.hash, loading]);
+
+  useEffect(() => {
+    if (!showCreateForm) return;
+    createFormRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, [showCreateForm]);
 
   const handleCreateListing = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -581,8 +587,9 @@ export default function DashboardPage() {
       {/* Farmer: Create Produce Form (Collapsible) */}
       {isFarmer && showCreateForm && (
         <section
+          ref={createFormRef}
           id="new-listing"
-          className="mt-6 rounded-2xl border border-[#d6e3d1] bg-[#f8faf6] p-6 shadow-sm"
+          className="mt-6 scroll-mt-20 rounded-2xl border border-[#d6e3d1] bg-[#f8faf6] p-6 shadow-sm"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
