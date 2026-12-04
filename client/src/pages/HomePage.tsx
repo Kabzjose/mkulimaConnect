@@ -57,6 +57,22 @@ export default function HomePage() {
 
   return (
     <main className="market-workspace">
+      <section className="market-intro" aria-labelledby="market-intro-title">
+        <div className="market-intro-copy">
+          <span className="market-intro-kicker"><Sprout size={15} /> Kenya’s farm-to-market platform</span>
+          <h1 id="market-intro-title">A fairer way to buy and sell fresh produce.</h1>
+          <p>MkulimaConnect brings Kenyan farmers and buyers together. Farmers can list their harvests, and buyers can find produce, compare prices, and order directly from growers.</p>
+          <div className="market-intro-actions">
+            <a href="#listings" className="market-intro-primary">Browse produce <ArrowRight size={15} /></a>
+            {!user && <Link to="/register" className="market-intro-secondary">Join as a farmer</Link>}
+          </div>
+        </div>
+        <div className="market-intro-points" aria-label="How MkulimaConnect helps">
+          <div><span>01</span><p><strong>For farmers</strong>Reach more local buyers for your harvest.</p></div>
+          <div><span>02</span><p><strong>For buyers</strong>Source fresh produce directly from growers.</p></div>
+        </div>
+      </section>
+
       <div className="market-toolbar">
         <div className="market-search"><Search size={17} /><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search by product name, type, or farmer…" aria-label="Search produce" />{query && <button onClick={() => setQuery('')} aria-label="Clear search">×</button>}</div>
         <div className="market-toolbar-meta"><span><span className="online-dot" /> Live marketplace</span><Link to="/market-prices"><TrendingUp size={15} /> Market prices</Link></div>
@@ -76,7 +92,7 @@ export default function HomePage() {
 
       {error && <div className="market-error" role="alert">{error}<button onClick={() => void loadProducts()}>Try again</button></div>}
 
-      <section className="market-columns" aria-label="Produce marketplace">
+      <section className="market-columns" id="listings" aria-label="Produce marketplace">
         <div className="listing-column">
           {loading ? <div className="market-empty">Finding fresh listings…</div> : visibleProducts.length === 0 ? <div className="market-empty"><Sprout size={28} /><h2>No listings found</h2><p>Try another search or clear your filters.</p><button onClick={() => { setQuery(''); setCategory(''); setLocationFilter(''); }}>Clear filters</button></div> : visibleProducts.map((product) => (
             <button type="button" key={product.id} className={`market-listing ${selected?.id === product.id ? 'selected' : ''}`} onClick={() => setSelectedId(product.id)} aria-pressed={selected?.id === product.id}>
