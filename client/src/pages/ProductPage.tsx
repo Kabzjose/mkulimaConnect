@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import axios from 'axios';
 import {
   ArrowLeft,
@@ -31,6 +31,7 @@ import { getFriendlyErrorMessage } from '../utils/errors';
 export default function ProductPage() {
   const { id } = useParams();
   const { user } = useAuth();
+  const navigate = useNavigate();
 
   const [product, setProduct] = useState<Product | null>(null);
   const [imgSrc, setImgSrc] = useState('');
@@ -38,7 +39,7 @@ export default function ProductPage() {
   const [notFound, setNotFound] = useState(false);
   const [loadError, setLoadError] = useState('');
 
-  const [quantity, setQuantity] = useState(1);
+  const [quantity, setQuantity] = useState('1');
   const [orderBusy, setOrderBusy] = useState(false);
   const [orderNotice, setOrderNotice] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
@@ -74,9 +75,9 @@ export default function ProductPage() {
       setImgSrc(getProductImage(data));
       const maxQty = Number(data.quantity);
       if (Number.isFinite(maxQty) && maxQty > 0 && maxQty < 1) {
-        setQuantity(maxQty);
+        setQuantity(String(maxQty));
       } else {
-        setQuantity(1);
+        setQuantity('1');
       }
       const farmerId = data.farmer?.id || data.farmerId;
       if (farmerId) void loadReviews(farmerId);
@@ -133,7 +134,8 @@ export default function ProductPage() {
   const availableQty = Number(product?.quantity ?? 0);
   const unitPrice = Number(product?.price ?? 0);
   const isOutOfStock = !Number.isFinite(availableQty) || availableQty <= 0 || product?.status === 'SOLD_OUT';
-  const validQuantity = Number.isFinite(quantity) && quantity > 0 ? quantity : 0;
+  const numericQuantity = Number(quantity);
+  const validQuantity = Number.isFinite(numericQuantity) && numericQuantity > 0 ? numericQuantity : 0;
   const orderTotal = validQuantity * unitPrice;
 
   const placeOrder = async (e: React.FormEvent) => {
@@ -158,12 +160,9 @@ export default function ProductPage() {
           : prev,
       );
       if (nextStock > 0 && validQuantity > nextStock) {
-        setQuantity(nextStock);
+        setQuantity(String(nextStock));
       }
-      setOrderNotice({
-        type: 'success',
-        text: 'Order placed successfully. Track confirmation and pickup status in your dashboard.',
-      });
+      navigate('/dashboard#orders');
     } catch (err) {
       setOrderNotice({
         type: 'error',
@@ -451,7 +450,13 @@ export default function ProductPage() {
                       max={availableQty}
                       required
                       value={quantity}
-                      onChange={(e) => setQuantity(Number(e.target.value))}
+                      onChange={(e) => {
+                        const input = e.currentTarget;
+                        const raw = input.value;
+                        const normalized = raw.replace(/^0+(?=\d)/, '');
+                        if (normalized !== raw) input.value = normalized;
+                        setQuantity(normalized);
+                      }}
                       className="h-12 w-full rounded-xl border border-[#d9e2d6] px-3.5 text-base font-semibold text-[#17281e] outline-none focus:border-leaf"
                     />
                     {[1, 5, 10]
@@ -460,9 +465,9 @@ export default function ProductPage() {
                         <button
                           key={preset}
                           type="button"
-                          onClick={() => setQuantity(preset)}
+                          onClick={() => setQuantity(String(preset))}
                           className={`h-12 shrink-0 rounded-xl border px-3.5 text-sm font-bold transition-colors ${
-                            quantity === preset
+                            Number(quantity) === preset
                               ? 'border-forest bg-[#edf5ea] text-forest'
                               : 'border-[#dde5da] bg-[#f8faf6] text-[#556459] hover:border-leaf'
                           }`}

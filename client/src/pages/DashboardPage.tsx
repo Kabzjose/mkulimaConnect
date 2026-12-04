@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import type { ChangeEvent } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import {
   Area,
   AreaChart,
@@ -54,9 +55,47 @@ const STATUS_CHART_COLORS: Record<OrderStatus, string> = {
   CANCELLED: '#e11d48',
 };
 
+async function compressListingPhoto(file: File): Promise<string> {
+  if (!file.type.startsWith('image/')) throw new Error('Choose an image file.');
+  if (file.size > 12 * 1024 * 1024) throw new Error('Choose an image smaller than 12 MB.');
+
+  const objectUrl = URL.createObjectURL(file);
+  try {
+    const image = new Image();
+    image.src = objectUrl;
+    await image.decode();
+    const canvas = document.createElement('canvas');
+    const context = canvas.getContext('2d');
+    if (!context) throw new Error('Your browser could not prepare this image.');
+
+    let scale = Math.min(1, 960 / Math.max(image.naturalWidth, image.naturalHeight));
+    for (let pass = 0; pass < 5; pass += 1) {
+      canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+      canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+      context.fillStyle = '#ffffff';
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+
+      for (const quality of [0.78, 0.66, 0.54, 0.44]) {
+        const dataUrl = canvas.toDataURL('image/jpeg', quality);
+        // Keep the JSON request under the API server's default request-size limit.
+        if (dataUrl.length <= 75 * 1024) return dataUrl;
+      }
+      scale *= 0.78;
+    }
+  } catch {
+    throw new Error('This photo could not be read. Choose a JPG, PNG, or WebP image.');
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
+
+  throw new Error('This photo could not be compressed. Try choosing a smaller image.');
+}
+
 /** Role-aware workspace for farmers and buyers with analytics charts, listings, and order tracking. */
 export default function DashboardPage() {
   const { user } = useAuth();
+  const location = useLocation();
   const isFarmer = user?.role === 'FARMER';
 
   const [metrics, setMetrics] = useState<DashboardMetrics | null>(null);
@@ -80,6 +119,8 @@ export default function DashboardPage() {
     imageUrl: '',
   });
   const [createBusy, setCreateBusy] = useState(false);
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const [photoName, setPhotoName] = useState('');
   const [formNotice, setFormNotice] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
   const loadDashboard = useCallback(async () => {
@@ -121,6 +162,11 @@ export default function DashboardPage() {
     void loadDashboard();
   }, [loadDashboard]);
 
+  useEffect(() => {
+    if (location.hash !== '#orders' || loading) return;
+    document.getElementById('orders')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, [location.hash, loading]);
+
   const handleCreateListing = async (e: React.FormEvent) => {
     e.preventDefault();
     setCreateBusy(true);
@@ -145,6 +191,7 @@ export default function DashboardPage() {
         quantity: '',
         imageUrl: '',
       }));
+      setPhotoName('');
       await loadDashboard();
     } catch (err) {
       setFormNotice({
@@ -155,6 +202,24 @@ export default function DashboardPage() {
       });
     } finally {
       setCreateBusy(false);
+    }
+  };
+
+  const handlePhotoSelection = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.currentTarget.files?.[0];
+    event.currentTarget.value = '';
+    if (!file) return;
+
+    setPhotoBusy(true);
+    setFormNotice(null);
+    try {
+      const imageUrl = await compressListingPhoto(file);
+      setForm((previous) => ({ ...previous, imageUrl }));
+      setPhotoName(file.name);
+    } catch (err) {
+      setFormNotice({ type: 'error', text: err instanceof Error ? err.message : 'Could not load that photo. Try another image.' });
+    } finally {
+      setPhotoBusy(false);
     }
   };
 
@@ -612,29 +677,51 @@ export default function DashboardPage() {
             </div>
 
             <div className="sm:col-span-2">
-              <label className="block text-sm font-bold text-[#3f4f43]">
-                Photo URL (optional)
-                <div className="mt-1.5 flex items-center gap-3">
-                  <div className="flex h-12 flex-1 items-center gap-2 rounded-xl border border-[#d9e2d6] bg-white px-3.5 focus-within:border-leaf">
-                    <ImageIcon className="h-4 w-4 shrink-0 text-[#79887d]" />
+              <p className="text-sm font-bold text-[#3f4f43]">Product photo <span className="font-normal text-[#788578]">(optional)</span></p>
+              <div className="mt-1.5 grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_150px] sm:items-start">
+                <div className="space-y-3">
+                  <label className="block text-sm font-semibold text-[#526256]">
+                    Paste an image URL
+                    <span className="mt-1.5 flex h-12 items-center gap-2 rounded-xl border border-[#d9e2d6] bg-white px-3.5 focus-within:border-leaf">
+                      <ImageIcon className="h-4 w-4 shrink-0 text-[#79887d]" />
+                      <input
+                        type="url"
+                        value={form.imageUrl.startsWith('data:') ? '' : form.imageUrl}
+                        onChange={(e) => {
+                          setForm({ ...form, imageUrl: e.target.value });
+                          setPhotoName('');
+                        }}
+                        placeholder="https://example.com/photo.jpg"
+                        className="w-full min-w-0 bg-transparent text-[15px] font-normal text-[#17281e] outline-none"
+                      />
+                    </span>
+                  </label>
+                  <label className="block text-sm font-semibold text-[#526256]">
+                    Or choose a photo from your device
                     <input
-                      type="url"
-                      value={form.imageUrl}
-                      onChange={(e) => setForm({ ...form, imageUrl: e.target.value })}
-                      placeholder="https://... (leave blank for automatic category photo)"
-                      className="w-full bg-transparent text-[15px] font-normal text-[#17281e] outline-none"
+                      type="file"
+                      accept="image/*"
+                      onChange={handlePhotoSelection}
+                      disabled={photoBusy}
+                      className="mt-1.5 block w-full cursor-pointer rounded-xl border border-[#d9e2d6] bg-white text-sm text-[#526256] file:mr-3 file:border-0 file:bg-[#eaf2e8] file:px-3 file:py-3 file:text-sm file:font-bold file:text-forest focus:outline-none focus:ring-2 focus:ring-leaf disabled:cursor-wait disabled:opacity-60"
                     />
-                  </div>
+                  </label>
+                  <p className="text-xs text-[#748078]" aria-live="polite">
+                    {photoBusy ? 'Preparing your photo…' : photoName ? `Selected: ${photoName}` : 'JPG, PNG, or WebP. Photos are resized automatically.'}
+                  </p>
+                </div>
+                <div>
                   <img
                     src={form.imageUrl.trim() || getCategoryFallbackImage(form.category)}
-                    alt="Listing preview"
+                    alt="Preview of the produce listing photo"
                     onError={(e) => {
                       e.currentTarget.src = getCategoryFallbackImage(form.category);
                     }}
-                    className="h-12 w-16 shrink-0 rounded-xl border border-[#d9e2d6] object-cover"
+                    className="h-28 w-full rounded-xl border border-[#d9e2d6] bg-white object-cover"
                   />
+                  <p className="mt-1 text-center text-xs text-[#748078]">Photo preview</p>
                 </div>
-              </label>
+              </div>
             </div>
 
             <label className="block text-sm font-bold text-[#3f4f43] sm:col-span-2">
@@ -777,7 +864,7 @@ export default function DashboardPage() {
       )}
 
       {/* Orders Table */}
-      <section className="mt-6 rounded-2xl border border-[#e4ebe1] bg-white p-6 shadow-sm">
+      <section id="orders" className="mt-6 scroll-mt-24 rounded-2xl border border-[#e4ebe1] bg-white p-6 shadow-sm">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
             <h2 className="font-display text-lg font-extrabold text-[#17281e]">
