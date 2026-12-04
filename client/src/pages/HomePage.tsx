@@ -70,8 +70,8 @@ export default function HomePage() {
           </div>
         </div>
         <div className="market-intro-points" aria-label="How MkulimaConnect helps">
-          <div><span>01</span><p><strong>For farmers</strong>Reach more local buyers for your harvest.</p></div>
-          <div><span>02</span><p><strong>For buyers</strong>Source fresh produce directly from growers.</p></div>
+          <div><span>01</span><p><strong>For farmers</strong>List crops with your prices, quantities, and location. Reach buyers and manage incoming orders from your farmer dashboard.</p></div>
+          <div><span>02</span><p><strong>For buyers</strong>Browse produce by crop and location, compare prices and availability, then place and track orders directly with farmers.</p></div>
         </div>
       </section>
 
@@ -120,14 +120,34 @@ export default function HomePage() {
         </aside>
       </section>
 
-      {!user && <section className="market-about" id="about">
-        <div className="market-about-mark"><Sprout size={21} /></div>
-        <div>
-          <p className="market-eyebrow">About MkulimaConnect</p>
-          <h2>A more direct route from farm to market.</h2>
-          <p>We connect Kenyan growers with buyers so they can discover fresh produce, compare transparent prices, and arrange orders directly.</p>
+      {!user && <section className="market-about" id="about" aria-labelledby="about-title">
+        <div className="market-about-heading">
+          <p className="market-eyebrow">How MkulimaConnect works</p>
+          <h2 id="about-title">Two simple ways to get started</h2>
+          <p>Join as a farmer to sell your harvest, or as a buyer to find and order fresh produce directly from growers.</p>
         </div>
-        <Link to="/register">Join the marketplace <ArrowRight size={15} /></Link>
+
+        <article className="market-about-path">
+          <p className="market-about-role">For farmers</p>
+          <h3>Bring your harvest to more buyers</h3>
+          <ol>
+            <li><span>01</span><div><strong>Create a farmer account</strong><p>Choose the farmer role when you register and add your location.</p></div></li>
+            <li><span>02</span><div><strong>List your produce</strong><p>Add the crop, available quantity, unit, price, and pickup location.</p></div></li>
+            <li><span>03</span><div><strong>Manage buyer orders</strong><p>Use your dashboard to review orders and update their status.</p></div></li>
+          </ol>
+        </article>
+
+        <article className="market-about-path">
+          <p className="market-about-role">For buyers</p>
+          <h3>Find produce and order with confidence</h3>
+          <ol>
+            <li><span>01</span><div><strong>Create a buyer account</strong><p>Register as a buyer to place and track orders.</p></div></li>
+            <li><span>02</span><div><strong>Browse and compare listings</strong><p>Search by produce, compare prices and quantities, and check locations.</p></div></li>
+            <li><span>03</span><div><strong>Order directly from a grower</strong><p>Choose a quantity, place your order, and follow its status in your dashboard.</p></div></li>
+          </ol>
+        </article>
+
+        <div className="market-about-cta"><p>Ready to connect with Kenya’s produce marketplace?</p><Link to="/register">Create your account <ArrowRight size={15} /></Link></div>
       </section>}
     </main>
   );
