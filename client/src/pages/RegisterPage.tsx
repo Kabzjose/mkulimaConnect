@@ -265,17 +265,22 @@ export default function RegisterPage() {
               </label>
 
               <label className="block text-sm font-bold text-[#3f4f43]">
-                Phone (optional)
+                Phone number <span className="font-normal text-[#748078]">(required)</span>
                 <div className="mt-1.5 flex h-12 items-center gap-2.5 rounded-xl border border-[#d9e2d6] bg-white px-3.5 focus-within:border-leaf">
                   <Phone className="h-4 w-4 shrink-0 text-[#7a897d]" />
                   <input
                     name="phone"
+                    type="tel"
+                    autoComplete="tel"
+                    inputMode="tel"
+                    required
                     value={form.phone}
                     onChange={change}
                     placeholder="e.g. 0712 345 678"
                     className="w-full bg-transparent text-[15px] font-normal text-[#17281e] outline-none placeholder:text-[#96a498]"
                   />
                 </div>
+                <span className="mt-1 block text-xs font-normal text-[#748078]">Shared after an order is confirmed. Use 0712 345 678 or include your country code.</span>
               </label>
             </div>
 

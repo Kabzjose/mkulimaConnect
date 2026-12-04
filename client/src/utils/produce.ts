@@ -96,7 +96,7 @@ const ORDER_STATUS_META: Record<OrderStatus, { label: string; className: string 
   },
   CONFIRMED: {
     label: 'Confirmed',
-    className: 'bg-sky-50 text-sky-800 border-sky-200',
+    className: 'bg-blue-100 text-blue-900 border-blue-300',
   },
   READY: {
     label: 'Ready for pickup',
@@ -104,7 +104,7 @@ const ORDER_STATUS_META: Record<OrderStatus, { label: string; className: string 
   },
   COMPLETED: {
     label: 'Completed',
-    className: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+    className: 'bg-emerald-100 text-emerald-950 border-emerald-300',
   },
   CANCELLED: {
     label: 'Cancelled',

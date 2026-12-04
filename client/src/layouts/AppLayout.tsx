@@ -1,14 +1,36 @@
 import type { ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { ArrowUpRight, MapPin, ShieldCheck, Sprout } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import { useAuth } from '../context/AuthContext';
+
+function RouteScrollManager() {
+  const location = useLocation();
+
+  useEffect(() => {
+    if (!location.hash) {
+      window.scrollTo({ top: 0, left: 0 });
+      return;
+    }
+
+    const targetId = decodeURIComponent(location.hash.slice(1));
+    requestAnimationFrame(() => {
+      const target = document.getElementById(targetId);
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      else window.scrollTo({ top: 0, left: 0 });
+    });
+  }, [location.pathname, location.search, location.hash, location.key]);
+
+  return null;
+}
 
 /** Shared application shell with sticky Navbar, flexible content region, and multi-column footer. */
 export default function AppLayout({ children }: { children: ReactNode }) {
   const { user } = useAuth();
   return (
     <div className="flex min-h-screen flex-col bg-white">
+      <RouteScrollManager />
       <Navbar />
       <div className="flex-1">{children}</div>
 

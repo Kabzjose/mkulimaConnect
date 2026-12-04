@@ -19,6 +19,7 @@ import {
   Clock,
   ExternalLink,
   Image as ImageIcon,
+  MessageCircle,
   Package,
   Plus,
   RefreshCw,
@@ -94,7 +95,7 @@ async function compressListingPhoto(file: File): Promise<string> {
 
 /** Role-aware workspace for farmers and buyers with analytics charts, listings, and order tracking. */
 export default function DashboardPage() {
-  const { user } = useAuth();
+  const { user, updatePhone } = useAuth();
   const location = useLocation();
   const isFarmer = user?.role === 'FARMER';
 
@@ -108,6 +109,9 @@ export default function DashboardPage() {
   const [updatingOrderId, setUpdatingOrderId] = useState<string | null>(null);
   const [showCreateForm, setShowCreateForm] = useState(false);
   const createFormRef = useRef<HTMLElement | null>(null);
+  const [phoneDraft, setPhoneDraft] = useState(user?.phone || '');
+  const [phoneBusy, setPhoneBusy] = useState(false);
+  const [phoneNotice, setPhoneNotice] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
   const [form, setForm] = useState({
     name: '',
@@ -245,6 +249,23 @@ export default function DashboardPage() {
     }
   };
 
+  const handlePhoneUpdate = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setPhoneBusy(true);
+    setPhoneNotice(null);
+    try {
+      await updatePhone(phoneDraft.trim());
+      setPhoneNotice({ type: 'success', text: 'Phone number saved. It will be shared with the other party after an order is confirmed.' });
+    } catch (err) {
+      setPhoneNotice({
+        type: 'error',
+        text: getFriendlyErrorMessage(err, { fallback: 'We couldn’t save your phone number. Check the number and try again.' }),
+      });
+    } finally {
+      setPhoneBusy(false);
+    }
+  };
+
   const filteredOrders = useMemo(() => {
     if (statusFilter === 'ALL') return orders;
     return orders.filter((order) => order.status === statusFilter);
@@ -373,6 +394,33 @@ export default function DashboardPage() {
           )}
         </div>
       </div>
+
+      {!user.phone && (
+        <form onSubmit={handlePhoneUpdate} className="mt-6 grid grid-cols-1 gap-4 rounded-2xl border border-amber-200 bg-amber-50 p-5 sm:grid-cols-[minmax(0,1fr)_minmax(250px,auto)] sm:items-end">
+          <div>
+            <h2 className="font-display text-base font-extrabold text-[#553b10]">Add a phone number to coordinate orders</h2>
+            <p className="mt-1 text-sm leading-relaxed text-[#6f5a32]">Your number will only be shared with the other person after an order is confirmed. Use 0712 345 678 or include your country code.</p>
+            {phoneNotice && <p className={`mt-2 text-sm font-semibold ${phoneNotice.type === 'success' ? 'text-emerald-800' : 'text-rose-700'}`} role="status">{phoneNotice.text}</p>}
+          </div>
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <label className="sr-only" htmlFor="account-phone">Phone number</label>
+            <input
+              id="account-phone"
+              type="tel"
+              autoComplete="tel"
+              inputMode="tel"
+              required
+              value={phoneDraft}
+              onChange={(event) => setPhoneDraft(event.target.value)}
+              placeholder="0712 345 678"
+              className="h-11 min-w-0 rounded-xl border border-amber-300 bg-white px-3.5 text-sm text-[#17281e] outline-none focus:border-amber-500 sm:w-56"
+            />
+            <button type="submit" disabled={phoneBusy} className="h-11 rounded-xl bg-[#7d5412] px-4 text-sm font-bold text-white hover:bg-[#65430d] disabled:opacity-60">
+              {phoneBusy ? 'Saving…' : 'Save number'}
+            </button>
+          </div>
+        </form>
+      )}
 
       {loadError && (
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#f2d6cf] bg-[#fff6f4] px-5 py-4 text-[15px] text-[#9c3625]">
@@ -942,7 +990,7 @@ export default function DashboardPage() {
                     <th className="py-3.5 pr-4">Total</th>
                     <th className="py-3.5 pr-4">Date</th>
                     <th className="py-3.5 pr-4">Status</th>
-                    {isFarmer && <th className="py-3.5 text-right">Actions</th>}
+                    {(isFarmer || user.role === 'BUYER') && <th className="py-3.5 text-right">{isFarmer ? 'Actions' : 'Action'}</th>}
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#eff4ec]">
@@ -950,6 +998,9 @@ export default function DashboardPage() {
                     const badge = getOrderStatusMeta(order.status);
                     const busy = updatingOrderId === order.id;
                     const counterparty = isFarmer ? order.buyer?.name : order.farmer?.name;
+                    const contactPhone = isFarmer ? order.buyer?.phone : order.farmer?.phone;
+                    const contactIsAvailable = ['CONFIRMED', 'READY', 'COMPLETED'].includes(order.status);
+                    const whatsappNumber = contactPhone?.replace(/\D/g, '');
 
                     return (
                       <tr key={order.id} className="hover:bg-[#fafcf9]">
@@ -966,7 +1017,31 @@ export default function DashboardPage() {
                           )}
                         </td>
                         <td className="py-4 pr-4 text-[#4f5f53]">
-                          {counterparty || (isFarmer ? 'Buyer' : 'Farmer')}
+                          <div className="grid min-w-36 gap-1.5">
+                            <span>{counterparty || (isFarmer ? 'Buyer' : 'Farmer')}</span>
+                            {contactIsAvailable && contactPhone ? (
+                              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+                                <a href={`tel:${contactPhone}`} className="font-semibold text-blue-800 underline decoration-blue-300 underline-offset-2">{contactPhone}</a>
+                                {whatsappNumber && (
+                                  <a
+                                    href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(`Hello, I’m contacting you about my ${order.product?.name || 'produce'} order.`)}`}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className="font-bold text-emerald-800 underline decoration-emerald-300 underline-offset-2"
+                                  >
+                                    <MessageCircle className="mr-1 inline h-3 w-3" />
+                                    WhatsApp
+                                  </a>
+                                )}
+                              </div>
+                            ) : contactIsAvailable ? (
+                              <span className="text-xs text-[#758078]">Phone number not added yet</span>
+                            ) : order.status === 'PENDING' ? (
+                              <span className="text-xs text-[#758078]">Contact shared after confirmation</span>
+                            ) : (
+                              <span className="text-xs text-[#758078]">Contact details unavailable</span>
+                            )}
+                          </div>
                         </td>
                         <td className="py-4 pr-4 text-[#4f5f53]">
                           {Number(order.quantity).toLocaleString('en-KE')} {order.product?.unit || 'unit'}
@@ -984,10 +1059,10 @@ export default function DashboardPage() {
                             {badge.label}
                           </span>
                         </td>
-                        {isFarmer && (
+                        {(isFarmer || user.role === 'BUYER') && (
                           <td className="py-4 text-right">
                             <div className="inline-flex items-center justify-end gap-2">
-                              {order.status === 'PENDING' && (
+                              {isFarmer && order.status === 'PENDING' && (
                                 <>
                                   <button
                                     type="button"
@@ -1007,7 +1082,7 @@ export default function DashboardPage() {
                                   </button>
                                 </>
                               )}
-                              {order.status === 'CONFIRMED' && (
+                              {isFarmer && order.status === 'CONFIRMED' && (
                                 <>
                                   <button
                                     type="button"
@@ -1027,7 +1102,7 @@ export default function DashboardPage() {
                                   </button>
                                 </>
                               )}
-                              {order.status === 'READY' && (
+                              {isFarmer && order.status === 'READY' && (
                                 <button
                                   type="button"
                                   disabled={busy}
@@ -1037,7 +1112,21 @@ export default function DashboardPage() {
                                   Complete
                                 </button>
                               )}
-                              {(order.status === 'COMPLETED' || order.status === 'CANCELLED') && (
+                              {!isFarmer && order.status === 'PENDING' && (
+                                <button
+                                  type="button"
+                                  disabled={busy}
+                                  onClick={() => {
+                                    if (window.confirm('Cancel this pending order? The reserved stock will be returned to the listing.')) {
+                                      void handleOrderStatus(order.id, 'CANCELLED');
+                                    }
+                                  }}
+                                  className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-bold text-rose-700 hover:bg-rose-100 disabled:opacity-50"
+                                >
+                                  Cancel order
+                                </button>
+                              )}
+                              {((isFarmer && (order.status === 'COMPLETED' || order.status === 'CANCELLED')) || (!isFarmer && order.status !== 'PENDING')) && (
                                 <span className="text-xs text-[#7a897d]">No action</span>
                               )}
                             </div>

@@ -43,22 +43,75 @@ export class OrdersService {
   }
 
   listForUser(user: { id: string; role: UserRole }) {
-    if (user.role === UserRole.FARMER) return this.prisma.order.findMany({ where: { farmerId: user.id }, include: { product: true, buyer: { select: { id: true, name: true } } }, orderBy: { createdAt: 'desc' } });
-    return this.prisma.order.findMany({ where: { buyerId: user.id }, include: { product: true, farmer: { select: { id: true, name: true } } }, orderBy: { createdAt: 'desc' } });
+    const mayShareContact = (status: OrderStatus) =>
+      status === OrderStatus.CONFIRMED || status === OrderStatus.READY || status === OrderStatus.COMPLETED;
+
+    if (user.role === UserRole.FARMER) {
+      return this.prisma.order.findMany({
+        where: { farmerId: user.id },
+        include: { product: true, buyer: { select: { id: true, name: true, phone: true } } },
+        orderBy: { createdAt: 'desc' },
+      }).then((orders) => orders.map((order) => ({
+        ...order,
+        buyer: { ...order.buyer, phone: mayShareContact(order.status) ? order.buyer.phone : null },
+      })));
+    }
+
+    return this.prisma.order.findMany({
+      where: { buyerId: user.id },
+      include: { product: true, farmer: { select: { id: true, name: true, phone: true } } },
+      orderBy: { createdAt: 'desc' },
+    }).then((orders) => orders.map((order) => ({
+      ...order,
+      farmer: { ...order.farmer, phone: mayShareContact(order.status) ? order.farmer.phone : null },
+    })));
   }
 
   async updateStatus(user: { id: string; role: UserRole }, orderId: string, status: OrderStatus) {
-    const order = await this.prisma.order.findUnique({ where: { id: orderId } });
-    if (!order) throw new NotFoundException('Order not found');
-    if (user.role !== UserRole.ADMIN && order.farmerId !== user.id) throw new ForbiddenException('You cannot update this order');
-    const allowed: Record<OrderStatus, OrderStatus[]> = {
-      PENDING: [OrderStatus.CONFIRMED, OrderStatus.CANCELLED],
-      CONFIRMED: [OrderStatus.READY, OrderStatus.CANCELLED],
-      READY: [OrderStatus.COMPLETED],
-      COMPLETED: [],
-      CANCELLED: [],
-    };
-    if (!allowed[order.status].includes(status)) throw new BadRequestException(`Cannot change order from ${order.status} to ${status}`);
-    return this.prisma.order.update({ where: { id: orderId }, data: { status } });
+    return this.prisma.$transaction(async (tx) => {
+      const order = await tx.order.findUnique({ where: { id: orderId } });
+      if (!order) throw new NotFoundException('Order not found');
+
+      const buyerCancellingOwnPendingOrder =
+        user.role === UserRole.BUYER &&
+        order.buyerId === user.id &&
+        order.status === OrderStatus.PENDING &&
+        status === OrderStatus.CANCELLED;
+      if (!buyerCancellingOwnPendingOrder && user.role !== UserRole.ADMIN && order.farmerId !== user.id) {
+        throw new ForbiddenException('You cannot update this order');
+      }
+
+      const allowed: Record<OrderStatus, OrderStatus[]> = {
+        PENDING: [OrderStatus.CONFIRMED, OrderStatus.CANCELLED],
+        CONFIRMED: [OrderStatus.READY, OrderStatus.CANCELLED],
+        READY: [OrderStatus.COMPLETED],
+        COMPLETED: [],
+        CANCELLED: [],
+      };
+      if (!allowed[order.status].includes(status)) {
+        throw new BadRequestException(`Cannot change order from ${order.status} to ${status}`);
+      }
+
+      const updated = await tx.order.updateMany({
+        where: { id: orderId, status: order.status },
+        data: { status },
+      });
+      if (updated.count !== 1) throw new BadRequestException('This order has already been updated');
+
+      if (status === OrderStatus.CANCELLED) {
+        const product = await tx.product.findUnique({ where: { id: order.productId } });
+        if (product) {
+          await tx.product.update({
+            where: { id: product.id },
+            data: {
+              quantity: { increment: order.quantity },
+              status: product.status === ProductStatus.SOLD_OUT ? ProductStatus.ACTIVE : undefined,
+            },
+          });
+        }
+      }
+
+      return tx.order.findUnique({ where: { id: orderId } });
+    });
   }
 }

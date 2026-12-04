@@ -19,6 +19,7 @@ The project aligns with the following United Nations Sustainable Development Goa
 
 ### Authentication and Users
 - Farmer and buyer registration and login.
+- Phone number is required at registration; existing users can add a missing number from their dashboard.
 - JWT-based authentication.
 - Role-aware API foundation for FARMER, BUYER and ADMIN roles.
 
@@ -32,6 +33,9 @@ The project aligns with the following United Nations Sustainable Development Goa
 - The API validates available stock when processing orders.
 - Order creation and inventory updates are handled within a database transaction.
 - Farmers can view orders and update their order status.
+- After a farmer confirms an order, both parties can view each other's phone number in the dashboard and call directly.
+- A WhatsApp link is provided when contact is available. It opens the WhatsApp chat flow if that number has a WhatsApp account; the app does not check account registration.
+- Contact numbers are hidden while an order is pending or cancelled.
 
 ### Reviews and Market Information
 - Buyers can submit reviews and ratings for farmers.

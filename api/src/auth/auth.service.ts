@@ -3,6 +3,7 @@ import { JwtService } from '@nestjs/jwt';
 import { UserRole } from '@prisma/client';
 import * as bcrypt from 'bcrypt';
 import { PrismaService } from '../prisma/prisma.service';
+import { normalizePhoneNumber } from '../common/phone';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
 
@@ -16,8 +17,8 @@ export class AuthService {
     if (existing) throw new ConflictException('Email is already registered');
     const passwordHash = await bcrypt.hash(dto.password, 12);
     const user = await this.prisma.user.create({
-      data: { name: dto.name, email: dto.email, passwordHash, role, phone: dto.phone, location: dto.location },
-      select: { id: true, name: true, email: true, role: true, location: true },
+      data: { name: dto.name, email: dto.email, passwordHash, role, phone: normalizePhoneNumber(dto.phone), location: dto.location },
+      select: { id: true, name: true, email: true, role: true, location: true, phone: true },
     });
     return this.issueToken(user);
   }
@@ -27,11 +28,11 @@ export class AuthService {
     if (!user || !(await bcrypt.compare(dto.password, user.passwordHash))) {
       throw new UnauthorizedException('Invalid email or password');
     }
-    const safeUser = { id: user.id, name: user.name, email: user.email, role: user.role, location: user.location };
+    const safeUser = { id: user.id, name: user.name, email: user.email, role: user.role, location: user.location, phone: user.phone };
     return this.issueToken(safeUser);
   }
 
-  private issueToken(user: { id: string; name: string; email: string; role: UserRole; location: string | null }) {
+  private issueToken(user: { id: string; name: string; email: string; role: UserRole; location: string | null; phone?: string | null }) {
     return { accessToken: this.jwt.sign({ sub: user.id, email: user.email, role: user.role }), user };
   }
 }

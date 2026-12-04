@@ -8,9 +8,10 @@ import { ReviewsModule } from './reviews/reviews.module';
 import { MarketPricesModule } from './market-prices/market-prices.module';
 import { AnalyticsModule } from './analytics/analytics.module';
 import { HealthController } from './health.controller';
+import { UsersModule } from './users/users.module';
 
 @Module({
-  imports: [ConfigModule.forRoot({ isGlobal: true }), PrismaModule, AuthModule, ProductsModule, OrdersModule, ReviewsModule, MarketPricesModule, AnalyticsModule],
+  imports: [ConfigModule.forRoot({ isGlobal: true }), PrismaModule, AuthModule, UsersModule, ProductsModule, OrdersModule, ReviewsModule, MarketPricesModule, AnalyticsModule],
   controllers: [HealthController],
 })
 export class AppModule {}

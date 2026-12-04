@@ -7,6 +7,7 @@ export interface User {
   email: string;
   role: UserRole;
   location?: string | null;
+  phone?: string | null;
 }
 
 export interface Product {
@@ -36,8 +37,8 @@ export interface Order {
   status: OrderStatus;
   createdAt: string;
   product?: Product;
-  buyer?: { id: string; name: string };
-  farmer?: { id: string; name: string };
+  buyer?: { id: string; name: string; phone?: string | null };
+  farmer?: { id: string; name: string; phone?: string | null };
 }
 
 export interface Review {
