@@ -27,7 +27,7 @@ import {
   Sprout,
 } from 'lucide-react';
 import api from '../services/api';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/auth-context';
 import type { DashboardMetrics, Order, OrderStatus, Product } from '../types';
 import {
   formatKes,

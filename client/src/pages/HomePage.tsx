@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowDownToLine, ArrowRight, Heart, MapPin, Search, SlidersHorizontal, Sprout, TrendingUp } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/auth-context';
 import api from '../services/api';
 import type { Product } from '../types';
 import { formatKes, formatListingAge, getCategoryFallbackImage, getProductImage, PRODUCE_CATEGORIES } from '../utils/produce';
@@ -55,7 +55,11 @@ export default function HomePage() {
   const selected = visibleProducts.find((p) => p.id === selectedId) || visibleProducts[0];
   const sellingPath = user ? '/dashboard' : '/register';
   const sellingLabel = !user ? 'Start selling' : user.role === 'FARMER' ? 'Manage listings' : 'Open dashboard';
-  useEffect(() => { if (selected) setSelectedId(selected.id); }, [selected?.id]);
+  useEffect(() => {
+    if (selected?.id) {
+      setSelectedId(selected.id);
+    }
+  }, [selected?.id]);
 
   return (
     <main className="market-workspace">

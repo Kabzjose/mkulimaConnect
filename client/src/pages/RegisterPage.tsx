@@ -14,7 +14,7 @@ import {
   Tractor,
   UserRound,
 } from 'lucide-react';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/auth-context';
 import { getFriendlyErrorMessage } from '../utils/errors';
 
 /** Split-screen registration page with interactive Buyer/Farmer role selector cards. */

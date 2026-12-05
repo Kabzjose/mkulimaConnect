@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import type { MouseEvent } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { House, LayoutDashboard, LogOut, Menu, Sprout, TrendingUp, X } from 'lucide-react';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/auth-context';
 import { getInitials } from '../utils/produce';
 
 /** Sticky site navigation with desktop links, user role chip, and responsive mobile drawer. */

@@ -9,7 +9,7 @@ import {
   Mail,
   Sprout,
 } from 'lucide-react';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/auth-context';
 import { getFriendlyErrorMessage } from '../utils/errors';
 
 /** Split-screen sign-in page with farm storytelling panel, password toggle, and demo quick-fill. */
