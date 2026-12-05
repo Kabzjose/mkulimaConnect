@@ -231,19 +231,19 @@ Add screenshots of the deployed application to this section:
 
 1. Marketplace home page and produce catalogue.
 
-![alt text](image.png)
+![alt text](screenshots/image.png)
 2. Farmer dashboard.
 
-![alt text](image-1.png)
+![alt text](screenshots/image-1.png)
 3. Produce details and ordering workflow.
 
-![alt text](image-2.png)
+![alt text](screenshots/image-2.png)
 4. Buyer order history.
 
-![alt text](image-3.png)
+![alt text](screenshots/image-3.png)
 5. Market prices and analytics.
 
-![alt text](image-4.png)
+![alt text](screenshots/image-4.png)
 
 ## Testing
 
